@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>7 класс · Тренажёр по алгебре</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --ink: #0c2340;
@@ -233,8 +235,8 @@
         <button id="navDuel" class="pill-btn !bg-rose-50 !border-rose-200 !text-rose-600" type="button">⚔ Дуэль</button>
         <button id="navLeaderboard" class="pill-btn" type="button">Рейтинг</button>
         <button id="navTeacher" class="pill-btn" type="button">Учитель</button>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Данные сохраняются в этом браузере">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Локально
+        <span id="connStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200" title="Статус синхронизации">
+          <span id="connStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span><span id="connStatusText">Локально</span>
         </span>
         <button id="btnSettings" class="pill-btn !px-2.5" type="button" aria-label="Настройки">⚙</button>
       </nav>
@@ -248,13 +250,13 @@
       <div class="glass rounded-3xl p-5 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-2">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
-            7 класс · Алгебра · 32 участника
+            7 класс · Алгебра · 33 участника
           </div>
           <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight text-[#0c2340]">
             Кто сегодня решает алгебру?
           </h1>
           <p class="text-sm md:text-base text-slate-600 max-w-xl">
-            Выбери своё имя и введи ПИН-код (если ты его установил) или запусти рулетку для выхода к доске.
+            Выбери своё имя и введи ПИН-код (при первом входе придумай свой 4-значный ПИН) или запусти рулетку для выхода к доске.
           </p>
         </div>
         <div class="flex flex-wrap gap-2.5 shrink-0">
@@ -351,7 +353,7 @@
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Задача дня · ×2 XP</span>
-              <span id="dailySolvedCount" class="text-xs font-bold text-amber-800">0 / 32</span>
+              <span id="dailySolvedCount" class="text-xs font-bold text-amber-800">0 / 33</span>
             </div>
             <h3 class="text-base font-extrabold text-[#0c2340]">Общая задача для класса</h3>
             <p class="text-xs text-slate-600">Обновляется каждый день для всего 7 класса.</p>
@@ -718,7 +720,7 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="glass-card rounded-2xl p-3.5">
           <div class="text-xs font-semibold text-slate-500">Учеников в классе</div>
-          <div id="kpiTotalStudents" class="text-2xl font-extrabold text-[#0c2340] mt-1">32</div>
+          <div id="kpiTotalStudents" class="text-2xl font-extrabold text-[#0c2340] mt-1">33</div>
         </div>
         <div class="glass-card rounded-2xl p-3.5">
           <div class="text-xs font-semibold text-slate-500">Начали решать</div>
@@ -752,7 +754,7 @@
       <!-- Sort bar + table -->
       <div class="glass rounded-3xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-base font-extrabold text-[#0c2340]">Полный список 7 класса (32)</h3>
+          <h3 class="text-base font-extrabold text-[#0c2340]">Полный список 7 класса (33)</h3>
           <div class="flex flex-wrap gap-1.5">
             <button class="sort-btn pill-btn active" data-sort="xp" type="button">По XP</button>
             <button class="sort-btn pill-btn" data-sort="solved" type="button">По задачам</button>
@@ -844,8 +846,15 @@
 
         <!-- Tab: PINs -->
         <div id="tTabPins" class="hidden space-y-3">
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-indigo-900">ПИН-код учителя (сейчас: <span id="tCurrentPinView" class="font-mono bg-white px-2 py-0.5 rounded border border-indigo-200">2026</span>)</div>
+            <div class="flex items-center gap-2">
+              <input id="tNewPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Новый ПИН (4–8 цифр)" class="px-3 py-1.5 rounded-xl border border-indigo-200 text-xs font-bold bg-white w-44" />
+              <button id="btnChangeTeacherPin" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Сохранить</button>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-600">Можно сбросить ПИН конкретного ученика или полностью обнулить результаты класса.</p>
+            <p class="text-xs text-slate-600">Ученики придумывают ПИН при первом входе. Здесь можно посмотреть, задать или сбросить ПИН любого ученика.</p>
             <button id="btnResetClassAll" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">
               Сбросить результаты класса
             </button>
@@ -1112,7 +1121,8 @@
       'Филиппова Анастасия Андреевна',
       'Фролов Матвей Владимирович',
       'Цыбулько Максим Александрович',
-      'Ядрихинская Полина Сергеевна'
+      'Ядрихинская Полина Сергеевна',
+      'Пифагор'
     ];
 
     const AVATAR_COLORS = ['#0ea5e9', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
@@ -1381,8 +1391,116 @@
     }
 
     let state = loadState();
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC33O6hLeeRN2p-oOpseZqD8o_Yne8vN04",
+      authDomain: "algebra-7.firebaseapp.com",
+      projectId: "algebra-7",
+      storageBucket: "algebra-7.firebasestorage.app",
+      messagingSenderId: "583291335758",
+      appId: "1:583291335758:web:de86d626c4e757789b7f1f",
+      measurementId: "G-YRMCWRDTZF"
+    };
+    let fbDb = null;
+    let fbOnline = false;
+    let fbSyncTimer = null;
+
+    function setConnStatus(online) {
+      fbOnline = online;
+      const badge = document.getElementById('connStatusBadge');
+      const dot = document.getElementById('connStatusDot');
+      const txt = document.getElementById('connStatusText');
+      if (!badge || !dot || !txt) return;
+      if (online) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = 'Онлайн';
+        badge.title = 'Синхронизация с Firebase (algebra-7) активна';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = 'Локально';
+        badge.title = 'Нет связи с Firebase — данные сохраняются в браузере';
+      }
+    }
+
+    function studentDocId(name) {
+      const idx = STUDENTS_LIST.indexOf(name);
+      return idx >= 0 ? 's_' + idx : 's_custom';
+    }
+
+    function pushStudentToCloud(name) {
+      if (!fbDb || !name || !state.profiles[name]) return;
+      try {
+        const data = { ...state.profiles[name], updatedAt: Date.now() };
+        fbDb.collection('profiles').doc(studentDocId(name)).set(data, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function pushSharedToCloud() {
+      if (!fbDb) return;
+      try {
+        fbDb.collection('class_state').doc('shared').set({
+          customTasks: state.customTasks || [],
+          homeworkIds: state.homeworkIds || [],
+          teacherPin: state.teacherPin || DEFAULT_TEACHER_PIN,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function pushAllProfilesToCloud() {
+      if (!fbDb) return;
+      STUDENTS_LIST.forEach(n => pushStudentToCloud(n));
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+          setConnStatus(false);
+          return;
+        }
+        const app = firebase.apps && firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = app.firestore();
+
+        fbDb.collection('profiles').onSnapshot((snap) => {
+          setConnStatus(true);
+          snap.forEach((doc) => {
+            const d = doc.data();
+            if (d && d.name && state.profiles[d.name]) {
+              const idx = STUDENTS_LIST.indexOf(d.name);
+              state.profiles[d.name] = { ...makeEmptyProfile(d.name, idx), ...d };
+            }
+          });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          updateHeader();
+          if (document.getElementById('viewStudents').classList.contains('active')) renderStudentsGrid();
+          if (document.getElementById('viewLeaderboard').classList.contains('active')) renderLeaderboard();
+          if (document.getElementById('viewHome').classList.contains('active')) renderHome();
+        }, () => {
+          setConnStatus(false);
+        });
+
+        fbDb.collection('class_state').doc('shared').onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const d = doc.data();
+          if (Array.isArray(d.customTasks)) state.customTasks = d.customTasks;
+          if (Array.isArray(d.homeworkIds)) state.homeworkIds = d.homeworkIds;
+          if (d.teacherPin) state.teacherPin = d.teacherPin;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          if (document.getElementById('viewHome').classList.contains('active')) renderHome();
+        }, () => {});
+      } catch (e) {
+        setConnStatus(false);
+      }
+    }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      clearTimeout(fbSyncTimer);
+      fbSyncTimer = setTimeout(() => {
+        if (state.currentStudent) pushStudentToCloud(state.currentStudent);
+        if (state.teacherUnlocked) pushSharedToCloud();
+      }, 250);
     }
 
     function getAllTasks() {
@@ -1563,16 +1681,26 @@
           const name = btn.dataset.student;
           const p = state.profiles[name];
           if (p.pin) {
-            openPinDialog(`Профиль: ${name}`, 'Введи свой ПИН-код', (entered) => {
+            openPinDialog(`Вход: ${name}`, 'Введи свой ПИН-код', (entered) => {
               if (entered === p.pin) {
                 enterStudent(name);
               } else {
                 playTone(220, 0.2, 'sawtooth');
-                showToast('Неверный ПИН-код');
+                showToast('Неверный ПИН-код. Если забыл — попроси учителя сбросить.');
               }
             });
           } else {
-            enterStudent(name);
+            openPinDialog(`Первый вход: ${name}`, 'Придумай ПИН-код (минимум 4 цифры), чтобы защитить свой профиль', (entered) => {
+              if (!/^\d{4,8}$/.test(entered)) {
+                playTone(220, 0.2, 'sawtooth');
+                showToast('ПИН-код должен состоять из 4–8 цифр');
+                return;
+              }
+              p.pin = entered;
+              saveState();
+              showToast('🔒 ПИН-код сохранён! Запомни его для следующего входа.');
+              enterStudent(name);
+            });
           }
         });
       });
@@ -1617,7 +1745,7 @@
 
       const today = getTodayStr();
       const solvedDailyTotal = STUDENTS_LIST.filter(n => state.profiles[n].dailySolvedDay === today).length;
-      document.getElementById('dailySolvedCount').textContent = `${solvedDailyTotal} / 32`;
+      document.getElementById('dailySolvedCount').textContent = `${solvedDailyTotal} / ${STUDENTS_LIST.length}`;
       document.getElementById('btnStartDaily').textContent = p.dailySolvedDay === today ? '✓ Выполнено сегодня' : 'Решить (×2 XP)';
 
       const hwIds = state.homeworkIds || [];
@@ -2292,20 +2420,41 @@
         saveState(); renderTeacherPanel();
       }));
 
+      // Teacher PIN display
+      const tPinEl = document.getElementById('tCurrentPinView');
+      if (tPinEl) tPinEl.textContent = state.teacherPin;
+
       // PINs list
       const pl = document.getElementById('tPinsList');
       pl.innerHTML = STUDENTS_LIST.map(n => {
         const p = state.profiles[n];
         return `
-          <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold truncate">${n}</span>
-            ${p.pin ? `<button type="button" data-unpin="${n}" class="t-unpin px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer shrink-0">Сброс ПИН</button>` : '<span class="text-slate-400 shrink-0">без ПИН</span>'}
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col gap-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold truncate">${n}</span>
+              ${p.pin ? `<span class="font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold shrink-0">🔒 ${p.pin}</span>` : '<span class="text-slate-400 shrink-0">без ПИН</span>'}
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-setpin="${n}" class="t-setpin flex-1 py-1 rounded bg-sky-50 text-sky-700 font-bold cursor-pointer hover:bg-sky-100">Задать ПИН</button>
+              ${p.pin ? `<button type="button" data-unpin="${n}" class="t-unpin px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer hover:bg-rose-100">Сброс</button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
       pl.querySelectorAll('.t-unpin').forEach(b => b.addEventListener('click', () => {
-        state.profiles[b.dataset.unpin].pin = '';
+        state.profiles[b.dataset.unpin].pin = ''; pushStudentToCloud(b.dataset.unpin);
         saveState(); renderTeacherPanel(); showToast('ПИН-код сброшен');
+      }));
+      pl.querySelectorAll('.t-setpin').forEach(b => b.addEventListener('click', () => {
+        const studentName = b.dataset.setpin;
+        openPinDialog(`Задать ПИН: ${studentName}`, 'Введи 4–8 цифр для ученика', (entered) => {
+          if (!/^\d{4,8}$/.test(entered)) {
+            showToast('ПИН должен состоять из 4–8 цифр');
+            return;
+          }
+          state.profiles[studentName].pin = entered; pushStudentToCloud(studentName);
+          saveState(); renderTeacherPanel(); showToast(`ПИН установлен для ${studentName}`);
+        });
       }));
 
       // Homework selection
@@ -2974,9 +3123,16 @@
         renderTeacherPanel();
         showToast('Задача добавлена!');
       });
+      document.getElementById('btnChangeTeacherPin').addEventListener('click', () => {
+        const np = document.getElementById('tNewPinInput').value.trim();
+        if (!/^\d{4,8}$/.test(np)) return showToast('Новый ПИН учителя должен быть из 4–8 цифр');
+        state.teacherPin = np;
+        document.getElementById('tNewPinInput').value = '';
+        saveState(); renderTeacherPanel(); showToast('ПИН-код учителя обновлён!');
+      });
       document.getElementById('btnResetClassAll').addEventListener('click', () => {
         askConfirm('Сбросить весь класс?', 'Обнулится прогресс всех 32 учеников.', () => {
-          STUDENTS_LIST.forEach((n, i) => { state.profiles[n] = makeEmptyProfile(n, i); });
+          STUDENTS_LIST.forEach((n, i) => { state.profiles[n] = makeEmptyProfile(n, i); }); pushAllProfilesToCloud();
           saveState(); renderTeacherPanel(); updateHeader(); showToast('Результаты класса сброшены');
         });
       });
@@ -3002,6 +3158,7 @@
       wireEvents();
       renderStudentsGrid();
       updateHeader();
+      initFirebaseSync();
     });
   </script>
 </body>
