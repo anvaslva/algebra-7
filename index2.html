@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 класс · Тренажёр по алгебре</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --ink: #0c2340;
+      --ink-muted: #475569;
+      --glass: rgba(255, 255, 255, 0.80);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(148, 163, 184, 0.30);
+      --accent-xp: #6366f1;
+      --accent-ok: #10b981;
+      --accent-warm: #f59e0b;
+      --accent-duel: #e11d48;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(at 15% 18%, rgba(125, 211, 252, 0.50), transparent 55%),
+        radial-gradient(at 85% 12%, rgba(167, 243, 208, 0.42), transparent 52%),
+        radial-gradient(at 72% 85%, rgba(196, 181, 253, 0.38), transparent 55%),
+        linear-gradient(135deg, rgb(224, 242, 254) 0%, rgb(232, 244, 255) 50%, rgb(219, 234, 254) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    body.theme-sunset {
+      background:
+        radial-gradient(at 15% 18%, rgba(253, 186, 116, 0.48), transparent 55%),
+        radial-gradient(at 85% 15%, rgba(251, 113, 133, 0.30), transparent 52%),
+        linear-gradient(135deg, #fff7ed 0%, #fef3c7 48%, #fce7f3 100%);
+    }
+    body.theme-mint {
+      background:
+        radial-gradient(at 15% 20%, rgba(110, 231, 183, 0.45), transparent 55%),
+        radial-gradient(at 85% 80%, rgba(125, 211, 252, 0.40), transparent 55%),
+        linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 100%);
+    }
+    body.theme-lavender {
+      background:
+        radial-gradient(at 20% 20%, rgba(196, 181, 253, 0.55), transparent 55%),
+        radial-gradient(at 85% 75%, rgba(244, 114, 182, 0.25), transparent 55%),
+        linear-gradient(135deg, #f5f3ff 0%, #eef2ff 50%, #fdf2f8 100%);
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    .glass-card {
+      background: var(--glass-strong);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 6px 20px -10px rgba(12, 35, 64, 0.12);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -12px rgba(12, 35, 64, 0.18);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+    .pill-btn.active { background: #0c2340; color: #fff; border-color: #0c2340; }
+
+    .avatar-ring-gold { box-shadow: 0 0 0 3px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.45); }
+    .avatar-ring-neon { box-shadow: 0 0 0 3px #06b6d4, 0 0 14px rgba(6, 182, 212, 0.5); }
+    .avatar-ring-violet { box-shadow: 0 0 0 3px #8b5cf6, 0 0 14px rgba(139, 92, 246, 0.5); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 35, 64, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 1.5rem;
+      box-shadow: 0 24px 60px -15px rgba(12, 35, 64, 0.35);
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.25rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0c2340;
+      color: #fff;
+      padding: 0.7rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 12px 28px rgba(12, 35, 64, 0.32);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .formula-box {
+      font-family: "Cambria Math", "STIX Two Math", "DejaVu Sans", Georgia, serif;
+      background: linear-gradient(135deg, #f8fafc, #eff6ff);
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      padding: 0.9rem 1.1rem;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0c2340;
+      letter-spacing: 0.01em;
+    }
+
+    #scratchCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background:
+        linear-gradient(rgba(148,163,184,0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.16) 1px, transparent 1px),
+        #ffffff;
+      background-size: 20px 20px;
+    }
+
+    .mem-card {
+      perspective: 600px;
+      cursor: pointer;
+    }
+    .mem-inner {
+      min-height: 76px;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem;
+      text-align: center;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .helper-fab {
+      position: fixed;
+      right: 1.1rem;
+      bottom: 1.1rem;
+      z-index: 45;
+    }
+    .helper-popover {
+      position: fixed;
+      right: 1.1rem;
+      bottom: 5.2rem;
+      width: min(320px, calc(100vw - 2.2rem));
+      z-index: 46;
+      display: none;
+    }
+    .helper-popover.open { display: block; animation: fadeIn 0.2s ease; }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- TOP FIXED HEADER -->
+  <header class="sticky top-0 z-40 px-3 pt-3 pb-2">
+    <div class="max-w-6xl mx-auto glass rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Profile + stats -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnHeaderProfile" class="pill-btn !bg-[#0c2340] !text-white !border-[#0c2340]" type="button">
+          <span>7 кл.</span>
+          <span id="hdrStudentName" class="max-w-[130px] truncate">Выбрать</span>
+          <span id="hdrLevelBadge" class="text-[11px] bg-white/20 px-1.5 py-0.5 rounded-full">Ур. 1</span>
+        </button>
+        <span class="pill-btn !bg-indigo-50 !border-indigo-200 !text-indigo-700 cursor-default">
+          <span>⚡</span><span id="hdrXp">0 XP</span>
+        </span>
+        <button id="btnHeaderStreak" class="pill-btn !bg-amber-50 !border-amber-200 !text-amber-700" type="button" title="Серия дней и заморозка">
+          <span>🔥</span><span id="hdrStreak">0</span>
+        </button>
+        <span class="pill-btn !bg-emerald-50 !border-emerald-200 !text-emerald-700 cursor-default">
+          <span>✓</span><span id="hdrProgress">0 / 0</span>
+        </span>
+      </div>
+
+      <!-- Right: Navigation pills -->
+      <nav class="flex flex-wrap items-center gap-1.5">
+        <button id="navFormulas" class="pill-btn" type="button">Формулы</button>
+        <button id="navDiag" class="pill-btn !bg-indigo-50 !border-indigo-200 !text-indigo-700" type="button">📋 Диагностика</button>
+        <button id="navEdu" class="pill-btn !bg-teal-50 !border-teal-200 !text-teal-700" type="button">📚 Обучение</button>
+        <button id="navDuel" class="pill-btn !bg-rose-50 !border-rose-200 !text-rose-600" type="button">⚔ Дуэль</button>
+        <button id="navLeaderboard" class="pill-btn" type="button">Рейтинг</button>
+        <button id="navTeacher" class="pill-btn" type="button">Учитель</button>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Данные сохраняются в этом браузере">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Локально
+        </span>
+        <button id="btnSettings" class="pill-btn !px-2.5" type="button" aria-label="Настройки">⚙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 pt-2 space-y-4">
+
+    <!-- ==================== VIEW: STUDENTS ==================== -->
+    <section id="viewStudents" class="view-section active space-y-4">
+      <div class="glass rounded-3xl p-5 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
+            7 класс · Алгебра · 32 участника
+          </div>
+          <h1 class="text-2xl md:text-4xl font-extrabold tracking-tight text-[#0c2340]">
+            Кто сегодня решает алгебру?
+          </h1>
+          <p class="text-sm md:text-base text-slate-600 max-w-xl">
+            Выбери своё имя и введи ПИН-код (если ты его установил) или запусти рулетку для выхода к доске.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button id="btnWhoToBoard" class="px-5 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-amber-400 to-orange-400 text-[#0c2340] shadow-md hover:brightness-105 transition cursor-pointer" type="button">
+            🎲 Кто к доске?
+          </button>
+          <button id="btnStudentsToRating" class="px-5 py-3 rounded-2xl font-bold text-sm bg-white/90 text-[#0c2340] border border-slate-300 shadow-sm hover:bg-white transition cursor-pointer" type="button">
+            🏆 Рейтинг
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-3 flex items-center gap-2">
+        <span class="text-slate-400 pl-1">🔍</span>
+        <input id="studentSearch" type="text" placeholder="Поиск по фамилии или имени..." class="w-full bg-transparent outline-none text-sm font-medium text-[#0c2340] placeholder:text-slate-400" />
+        <button id="btnClearSearch" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1" type="button">Сбросить</button>
+      </div>
+
+      <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== VIEW: HOME (STUDENT CABINET) ==================== -->
+    <section id="viewHome" class="view-section space-y-4">
+      <!-- Profile hero card -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="homeAvatar" class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-white shadow-md shrink-0"></div>
+            <div>
+              <div id="homeLevelText" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Уровень 1 · Новичок</div>
+              <h2 id="homeStudentName" class="text-xl md:text-2xl font-extrabold text-[#0c2340]">Ученик 7 класса</h2>
+              <div id="homeTitleBadge" class="inline-flex mt-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hidden"></div>
+              <button id="btnOpenProfile" class="block mt-1 text-xs font-semibold text-sky-700 hover:underline cursor-pointer" type="button">
+                Изменить аватарку или ПИН
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btnQuickMix" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-[#0c2340] text-white hover:bg-slate-800 transition cursor-pointer" type="button">
+              Микс (10 задач)
+            </button>
+            <button id="btnQuickBlitz" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-400 to-orange-400 text-[#0c2340] hover:brightness-105 transition cursor-pointer" type="button">
+              ⚡ Блиц на 2 мин
+            </button>
+            <button id="btnQuickMistakes" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer" type="button">
+              Ошибки (0)
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats + Level bar -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white/75 rounded-2xl p-3 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Освоено</div>
+            <div id="homeStatMastered" class="text-xl font-extrabold text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="bg-white/75 rounded-2xl p-3 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Точность</div>
+            <div id="homeStatAccuracy" class="text-xl font-extrabold text-indigo-700 mt-0.5">—</div>
+          </div>
+          <div class="bg-white/75 rounded-2xl p-3 border border-slate-200/70">
+            <div class="text-xs font-semibold text-slate-500">Рекорд серии</div>
+            <div id="homeStatBestStreak" class="text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+          </div>
+          <div class="bg-white/75 rounded-2xl p-3 border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>До след. уровня</span>
+              <span id="homeLevelXpLabel">0 / 100 XP</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-2">
+              <div id="homeLevelBar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action bar -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btnOpenShop" class="pill-btn !bg-amber-50 !border-amber-200 !text-amber-800" type="button">
+            🪙 <span id="homeCoins">50</span> · Магазин
+          </button>
+          <button id="btnHomeRating" class="pill-btn" type="button">🏆 Рейтинг</button>
+          <button id="btnOpenWheel" class="pill-btn !bg-purple-50 !border-purple-200 !text-purple-700" type="button">🎡 Колесо удачи</button>
+          <button id="btnOpenMyCode" class="pill-btn" type="button">🔑 Код</button>
+          <button id="btnCloseGap" class="pill-btn !bg-sky-50 !border-sky-200 !text-sky-700" type="button">🎯 Закрыть пробел</button>
+          <button id="btnSwitchStudent" class="pill-btn ml-auto" type="button">← Сменить ученика</button>
+        </div>
+      </div>
+
+      <!-- Activity cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Задача дня -->
+        <div class="glass-card rounded-3xl p-4 flex flex-col justify-between bg-gradient-to-br from-amber-50/90 to-orange-50/90 border-amber-200/80">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Задача дня · ×2 XP</span>
+              <span id="dailySolvedCount" class="text-xs font-bold text-amber-800">0 / 32</span>
+            </div>
+            <h3 class="text-base font-extrabold text-[#0c2340]">Общая задача для класса</h3>
+            <p class="text-xs text-slate-600">Обновляется каждый день для всего 7 класса.</p>
+          </div>
+          <button id="btnStartDaily" class="mt-4 w-full py-2.5 rounded-xl font-bold text-sm bg-amber-400 text-[#0c2340] hover:bg-amber-300 transition cursor-pointer" type="button">
+            Решить (×2 XP)
+          </button>
+        </div>
+
+        <!-- Экспресс-зачёт -->
+        <div class="glass-card rounded-3xl p-4 flex flex-col justify-between bg-gradient-to-br from-indigo-50/90 to-purple-50/90 border-indigo-200/80">
+          <div class="space-y-1.5">
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-indigo-200/80 text-indigo-900">5 задач · 3 жизни</span>
+            <h3 class="text-base font-extrabold text-[#0c2340]">Экспресс-зачёт</h3>
+            <p class="text-xs text-slate-600">Пройди без 3 ошибок и забери бонус: +100 XP и +80 🪙.</p>
+          </div>
+          <button id="btnStartExam" class="mt-4 w-full py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer" type="button">
+            Сдать зачёт →
+          </button>
+        </div>
+
+        <!-- Домашнее задание -->
+        <div class="glass-card rounded-3xl p-4 flex flex-col justify-between bg-gradient-to-br from-emerald-50/90 to-teal-50/90 border-emerald-200/80">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">Домашка</span>
+              <span id="hwStatusBadge" class="text-xs font-bold text-emerald-800">0 / 0</span>
+            </div>
+            <h3 class="text-base font-extrabold text-[#0c2340]">Задание от учителя</h3>
+            <p id="hwCardDesc" class="text-xs text-slate-600">Учитель ещё не назначил подборку ДЗ.</p>
+          </div>
+          <button id="btnStartHw" class="mt-4 w-full py-2.5 rounded-xl font-bold text-sm bg-emerald-600 text-white hover:bg-emerald-500 transition cursor-pointer" type="button">
+            Начать ДЗ
+          </button>
+        </div>
+
+        <!-- Суперприз недели -->
+        <div class="glass-card rounded-3xl p-4 flex flex-col justify-between bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-slate-700">
+          <div class="space-y-1.5">
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white/15 text-amber-300">Итоги в воскресенье</span>
+            <h3 class="text-base font-extrabold">Суперприз недели 🏆</h3>
+            <p id="weeklyLeaderText" class="text-xs text-slate-300">Пока нет лидера — стань первым в рейтинге!</p>
+          </div>
+          <button id="btnSuperprizeRating" class="mt-4 w-full py-2.5 rounded-xl font-bold text-sm bg-white/15 hover:bg-white/25 text-white transition cursor-pointer" type="button">
+            Открыть таблицу →
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini-games -->
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-[#0c2340]">Мини-игры на перерыве</h3>
+          <span class="text-xs font-semibold text-slate-500">Зарабатывай XP и монеты</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button id="btnGameTF" class="glass-card rounded-2xl p-4 text-left hover:border-amber-300 cursor-pointer" type="button">
+            <div class="text-lg font-extrabold text-[#0c2340]">⚡ Правда или ложь</div>
+            <div class="text-xs text-slate-600 mt-1">60 сек · проверь утверждения по алгебре 7 класса</div>
+          </button>
+          <button id="btnGameMem" class="glass-card rounded-2xl p-4 text-left hover:border-indigo-300 cursor-pointer" type="button">
+            <div class="text-lg font-extrabold text-[#0c2340]">🧩 Найди пару</div>
+            <div class="text-xs text-slate-600 mt-1">Мемори · 6 пар формул сокращённого умножения и степеней</div>
+          </button>
+          <button id="btnGameSprint" class="glass-card rounded-2xl p-4 text-left hover:border-emerald-300 cursor-pointer" type="button">
+            <div class="text-lg font-extrabold text-[#0c2340]">🔢 Устный спринт</div>
+            <div class="text-xs text-slate-600 mt-1">20 сек · +2 сек за каждый верный ответ</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Topics grid -->
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-[#0c2340]">Выбери тему по алгебре (7 класс)</h3>
+          <span class="text-xs font-semibold text-slate-500">8 разделов</span>
+        </div>
+        <div id="topicsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Achievements + Reset -->
+      <div class="glass rounded-3xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2">
+          <h3 class="text-base font-extrabold text-[#0c2340]">Мои достижения</h3>
+          <div id="achievementsRow" class="flex flex-wrap gap-2"></div>
+        </div>
+        <button id="btnResetProfile" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 cursor-pointer shrink-0 self-start md:self-center" type="button">
+          Сбросить профиль
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: QUIZ ==================== -->
+    <section id="viewQuiz" class="view-section space-y-4">
+      <div class="glass rounded-3xl p-4 md:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btnQuizBack" class="pill-btn" type="button">← Назад</button>
+            <span id="quizModeTitle" class="text-sm md:text-base font-extrabold text-[#0c2340]">Тренажёр</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quizLives" class="hidden pill-btn !bg-rose-50 !border-rose-200 !text-rose-700">❤️❤️❤️</span>
+            <span id="quizTimer" class="hidden pill-btn !bg-amber-50 !border-amber-200 !text-amber-800">02:00</span>
+            <span id="quizCounter" class="pill-btn !bg-indigo-50 !border-indigo-200 !text-indigo-700">1 / 10</span>
+          </div>
+        </div>
+
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div class="bg-white/90 rounded-2xl p-4 md:p-6 border border-slate-200/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="quizTopicBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Тема</span>
+            <span id="quizRewardBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">+10 XP · +10 🪙</span>
+          </div>
+
+          <div id="quizPrompt" class="text-base md:text-lg font-bold text-[#0c2340] leading-snug"></div>
+          <div id="quizFormula" class="formula-box hidden"></div>
+
+          <!-- Input mode -->
+          <div id="quizInputArea" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="quizAnswerInput" type="text" placeholder="Введи ответ..." class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-base font-bold text-[#0c2340] outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+              <button id="btnQuizCheck" class="px-6 py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 transition cursor-pointer" type="button">
+                Проверить
+              </button>
+              <button id="btnQuizNext" class="hidden px-6 py-3 rounded-xl font-bold text-sm bg-emerald-600 text-white hover:bg-emerald-500 transition cursor-pointer" type="button">
+                Далее →
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-slate-500 font-semibold mr-1">Быстрый ввод:</span>
+              <button class="quick-char pill-btn !py-1 !px-2.5" data-ch="−" type="button">−</button>
+              <button class="quick-char pill-btn !py-1 !px-2.5" data-ch="," type="button">,</button>
+              <button class="quick-char pill-btn !py-1 !px-2.5" data-ch="/" type="button">/</button>
+              <button class="quick-char pill-btn !py-1 !px-2.5" data-ch="^" type="button">^</button>
+              <span class="text-slate-400 ml-1">Нажми Enter</span>
+            </div>
+          </div>
+
+          <!-- Choice mode -->
+          <div id="quizChoicesArea" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <!-- Action tools -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="btnQuizHint" class="pill-btn !bg-amber-50 !border-amber-200 !text-amber-800" type="button">💡 Подсказка</button>
+            <button id="btnQuizFormulas" class="pill-btn" type="button">📖 Формулы</button>
+            <button id="btnToggleScratch" class="pill-btn" type="button">✏ Черновик</button>
+          </div>
+
+          <div id="quizHintBox" class="hidden rounded-xl p-3 bg-amber-50 border border-amber-200 text-sm text-amber-900"></div>
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 text-sm space-y-1.5"></div>
+        </div>
+
+        <!-- Scratchpad -->
+        <div id="scratchWrapper" class="hidden bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600">✏ Черновик (рисуй мышью или пальцем)</span>
+            <div class="flex gap-1.5">
+              <button id="btnScratchPen" class="pill-btn active !py-1 !px-2.5" type="button">Ручка</button>
+              <button id="btnScratchErase" class="pill-btn !py-1 !px-2.5" type="button">Ластик</button>
+              <button id="btnScratchClear" class="pill-btn !py-1 !px-2.5" type="button">Очистить</button>
+              <button id="btnScratchHide" class="pill-btn !py-1 !px-2.5" type="button">Скрыть</button>
+            </div>
+          </div>
+          <canvas id="scratchCanvas" class="w-full h-56 rounded-xl border border-slate-200"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RESULTS ==================== -->
+    <section id="viewResults" class="view-section space-y-4">
+      <div class="glass rounded-3xl p-6 space-y-5 text-center">
+        <div class="text-5xl">🎉</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-[#0c2340]">Тренировка завершена!</h2>
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+          <div class="bg-white/85 rounded-2xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Результат</div>
+            <div id="resScore" class="text-2xl font-extrabold text-[#0c2340]">0 / 0</div>
+          </div>
+          <div class="bg-white/85 rounded-2xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Точность</div>
+            <div id="resAccuracy" class="text-2xl font-extrabold text-emerald-600">0%</div>
+          </div>
+          <div class="bg-white/85 rounded-2xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-semibold">Получено</div>
+            <div id="resXp" class="text-xl font-extrabold text-indigo-600">+0 XP</div>
+            <div id="resCoins" class="text-xs font-bold text-amber-600">+0 🪙</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2.5">
+          <button id="btnResCopyCode" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0c2340] text-white hover:bg-slate-800 cursor-pointer" type="button">
+            Скопировать код для учителя
+          </button>
+          <button id="btnResMistakes" class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">
+            Разобрать ошибки
+          </button>
+          <button id="btnResAgain" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">
+            Ещё раз
+          </button>
+          <button id="btnResHome" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white border border-slate-300 text-[#0c2340] hover:bg-slate-50 cursor-pointer" type="button">
+            К темам
+          </button>
+        </div>
+
+        <div class="text-left space-y-2 pt-2">
+          <h3 class="text-sm font-extrabold text-[#0c2340]">Разбор ответов</h3>
+          <div id="resBreakdown" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DIAGNOSTICS (ВПР / МЦКО analog) ==================== -->
+    <section id="viewDiag" class="view-section space-y-4">
+      <div class="rounded-3xl p-5 md:p-6 text-white bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Подготовка к диагностике и ВПР</div>
+          <h2 class="text-2xl font-extrabold">Диагностическая работа (7 класс)</h2>
+          <p class="text-sm text-indigo-100 max-w-2xl">
+            Тренировочные задания по ключевым линиям 7 класса: выражения и степени, уравнения и системы, линейные функции. За каждое новое решение: +20 XP и +15 🪙.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-white/15 rounded-2xl px-4 py-2 text-center">
+            <div class="text-[11px] font-bold text-indigo-100">РЕШЕНО</div>
+            <div id="diagSolvedCount" class="text-xl font-extrabold">0 / 12</div>
+          </div>
+          <button id="btnDiagBack" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-50 cursor-pointer" type="button">
+            ← На главную
+          </button>
+        </div>
+      </div>
+
+      <div id="diagFilters" class="flex flex-wrap gap-2"></div>
+      <div id="diagList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== VIEW: EDUCATION (ТЕОРИЯ -> ПРАКТИКА) ==================== -->
+    <section id="viewEdu" class="view-section space-y-4">
+      <div class="rounded-3xl p-5 md:p-6 text-white bg-gradient-to-r from-teal-600 to-emerald-600 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-teal-100">Теория → Практика · 7 класс</div>
+          <h2 class="text-2xl font-extrabold">Образовательный блок</h2>
+          <p class="text-sm text-teal-100">Разбери правила по шагам и сразу закрепи на практике. За задачу: +15 XP и +10 🪙.</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-white/15 rounded-2xl px-4 py-2 text-center">
+            <div class="text-[11px] font-bold text-teal-100">ПРАКТИКА</div>
+            <div id="eduSolvedCount" class="text-xl font-extrabold">0 / 12</div>
+          </div>
+          <button id="btnEduBack" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-teal-700 hover:bg-teal-50 cursor-pointer" type="button">
+            ← На главную
+          </button>
+        </div>
+      </div>
+
+      <div id="eduTopicCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="glass rounded-3xl p-4 md:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="eduActiveTitle" class="text-lg font-extrabold text-[#0c2340]">Линейные уравнения</h3>
+          <div class="flex gap-2">
+            <button id="btnEduTabTheory" class="pill-btn active" type="button">1. 📖 Теория и разбор</button>
+            <button id="btnEduTabPractice" class="pill-btn" type="button">2. ✍ Практические задания</button>
+          </div>
+        </div>
+        <div id="eduTheoryPanel" class="space-y-3"></div>
+        <div id="eduPracticePanel" class="hidden space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DUEL ==================== -->
+    <section id="viewDuel" class="view-section space-y-4">
+      <div class="glass rounded-3xl p-5 md:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-600">Локальный режим · 1 на 1</div>
+            <h2 class="text-2xl font-extrabold text-[#0c2340]">⚔ Дуэль на одном устройстве</h2>
+          </div>
+          <button id="btnDuelBack" class="pill-btn" type="button">← На главную</button>
+        </div>
+
+        <div id="duelSetup" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white/85 rounded-2xl p-4 border border-slate-200 space-y-3">
+            <h3 class="font-extrabold text-[#0c2340]">Настройки поединка</h3>
+            <label class="block text-xs font-bold text-slate-600">Игрок 1
+              <input id="duelP1Name" type="text" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" readonly />
+            </label>
+            <label class="block text-xs font-bold text-slate-600">Игрок 2 (выбери одноклассника)
+              <select id="duelP2Select" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
+            </label>
+            <label class="block text-xs font-bold text-slate-600">Тема (5 одинаковых задач)
+              <select id="duelTopicSelect" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white"></select>
+            </label>
+            <button id="btnDuelStart" class="w-full py-3 rounded-xl font-bold text-sm bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">
+              ⚔ Начать дуэль! (+60 XP · +50 🪙 победителю)
+            </button>
+          </div>
+          <div class="bg-rose-50/80 rounded-2xl p-4 border border-rose-200 space-y-2">
+            <h3 class="font-extrabold text-rose-900">Правила дуэли</h3>
+            <ul class="text-sm text-rose-900/90 space-y-1.5 list-disc pl-5">
+              <li>5 одинаковых задач по алгебре 7 класса для обоих игроков.</li>
+              <li>Отвечаете по очереди на одном экране (ответ предыдущего игрока скрывается).</li>
+              <li>За правильный ответ начисляется +1 балл; победителю достаётся +60 XP и +50 🪙 в профиль!</li>
+            </ul>
+            <div class="pt-2 text-xs text-rose-700 font-semibold">Код комнаты (для справки): <span id="duelRoomCode" class="font-mono bg-white px-2 py-0.5 rounded border border-rose-200">ALG7</span></div>
+          </div>
+        </div>
+
+        <div id="duelPlay" class="hidden space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div id="duelCardP1" class="rounded-2xl p-3 bg-sky-50 border-2 border-sky-400">
+              <div id="duelScoreP1Name" class="text-xs font-bold text-sky-900 truncate">Игрок 1</div>
+              <div id="duelScoreP1" class="text-2xl font-extrabold text-sky-700">0 / 5</div>
+            </div>
+            <div id="duelCardP2" class="rounded-2xl p-3 bg-rose-50 border border-rose-200">
+              <div id="duelScoreP2Name" class="text-xs font-bold text-rose-900 truncate">Игрок 2</div>
+              <div id="duelScoreP2" class="text-2xl font-extrabold text-rose-700">0 / 5</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="duelTurnLabel" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Ходит Игрок 1</span>
+              <span id="duelQNum" class="text-xs font-bold text-slate-500">Задача 1 / 5</span>
+            </div>
+            <div id="duelQPrompt" class="text-lg font-bold text-[#0c2340]"></div>
+            <div id="duelQFormula" class="formula-box hidden"></div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="duelAnswerInput" type="text" placeholder="Ответ..." class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-base font-bold outline-none focus:border-rose-500" />
+              <button id="btnDuelSubmit" class="px-6 py-3 rounded-xl font-bold text-sm bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">
+                Ответить!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="duelFinish" class="hidden text-center space-y-4 py-4">
+          <div class="text-5xl">🏆</div>
+          <h3 id="duelWinnerTitle" class="text-2xl font-extrabold text-[#0c2340]">Победитель!</h3>
+          <p id="duelFinalScore" class="text-base font-semibold text-slate-600"></p>
+          <div class="flex justify-center gap-2">
+            <button id="btnDuelRematch" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">Новая дуэль ⚔</button>
+            <button id="btnDuelHome" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-white border border-slate-300 text-[#0c2340] cursor-pointer" type="button">На главную</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LEADERBOARD ==================== -->
+    <section id="viewLeaderboard" class="view-section space-y-4">
+      <div class="rounded-3xl p-5 md:p-6 bg-gradient-to-r from-slate-900 to-[#0c2340] text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Таблица результатов класса</div>
+          <h2 class="text-2xl font-extrabold">Рейтинг 7 класса</h2>
+        </div>
+        <button id="btnRatingBack" class="px-4 py-2 rounded-xl text-sm font-bold bg-white/15 hover:bg-white/25 cursor-pointer self-start md:self-center" type="button">
+          ← На главную
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xs font-semibold text-slate-500">Учеников в классе</div>
+          <div id="kpiTotalStudents" class="text-2xl font-extrabold text-[#0c2340] mt-1">32</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xs font-semibold text-slate-500">Начали решать</div>
+          <div id="kpiActiveStudents" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xs font-semibold text-slate-500">Всего ответов</div>
+          <div id="kpiTotalAnswers" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div class="text-xs font-semibold text-slate-500">Средняя точность</div>
+          <div id="kpiAvgAccuracy" class="text-2xl font-extrabold text-amber-600 mt-1">—</div>
+        </div>
+      </div>
+
+      <!-- Import / Export bar -->
+      <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center gap-2">
+        <button id="btnPasteStudentCode" class="pill-btn !bg-indigo-50 !border-indigo-200 !text-indigo-700" type="button">📥 Вставить код ученика</button>
+        <button id="btnExportCsv" class="pill-btn" type="button">📄 Скачать CSV</button>
+        <button id="btnExportJson" class="pill-btn" type="button">💾 Копия JSON</button>
+        <label class="pill-btn cursor-pointer">
+          📂 Загрузить JSON
+          <input id="inputImportJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnToTeacherFromRating" class="pill-btn ml-auto" type="button">Панель учителя →</button>
+      </div>
+
+      <!-- Top 3 Podium -->
+      <div id="podiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+      <!-- Sort bar + table -->
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-[#0c2340]">Полный список 7 класса (32)</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <button class="sort-btn pill-btn active" data-sort="xp" type="button">По XP</button>
+            <button class="sort-btn pill-btn" data-sort="solved" type="button">По задачам</button>
+            <button class="sort-btn pill-btn" data-sort="acc" type="button">По точности</button>
+            <button class="sort-btn pill-btn" data-sort="name" type="button">По алфавиту</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-2 pr-2">#</th>
+                <th class="py-2 pr-2">Ученик</th>
+                <th class="py-2 pr-2">Уровень</th>
+                <th class="py-2 pr-2">XP</th>
+                <th class="py-2 pr-2">Освоено</th>
+                <th class="py-2 pr-2">Точность</th>
+                <th class="py-2">Рекорд</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: TEACHER ==================== -->
+    <section id="viewTeacher" class="view-section space-y-4">
+      <div class="glass rounded-3xl p-5 md:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Управление тренажёром</div>
+            <h2 class="text-2xl font-extrabold text-[#0c2340]">Панель учителя</h2>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnTeacherLogout" class="pill-btn" type="button">Выйти</button>
+            <button id="btnTeacherBack" class="pill-btn" type="button">← На главную</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button class="t-tab pill-btn active" data-tab="builder" type="button">Конструктор задач</button>
+          <button class="t-tab pill-btn" data-tab="pins" type="button">Ученики и ПИН-коды</button>
+          <button class="t-tab pill-btn" data-tab="hw" type="button">Домашнее задание</button>
+          <button class="t-tab pill-btn" data-tab="topics" type="button">Прогресс по темам</button>
+        </div>
+
+        <!-- Tab: Builder -->
+        <div id="tTabBuilder" class="space-y-4">
+          <div class="bg-white/85 rounded-2xl p-4 border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-600">Тема
+              <select id="tcTopic" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </label>
+            <label class="text-xs font-bold text-slate-600">Формат ответа
+              <select id="tcType" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="input">Ввод числа / ответа</option>
+                <option value="choice">Выбор из 4 вариантов</option>
+              </select>
+            </label>
+            <label class="md:col-span-2 text-xs font-bold text-slate-600">Условие задачи
+              <input id="tcPrompt" type="text" placeholder="Например: Решите уравнение" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </label>
+            <label class="text-xs font-bold text-slate-600">Крупная формула (необязательно)
+              <input id="tcFormula" type="text" placeholder="Например: 3x − 7 = 8" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </label>
+            <label class="text-xs font-bold text-slate-600">Правильный ответ
+              <input id="tcAnswer" type="text" placeholder="Например: 5" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </label>
+            <div id="tcChoicesRow" class="hidden md:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <input id="tcOpt1" type="text" placeholder="Вариант 1" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="tcOpt2" type="text" placeholder="Вариант 2" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="tcOpt3" type="text" placeholder="Вариант 3" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="tcOpt4" type="text" placeholder="Вариант 4" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <label class="text-xs font-bold text-slate-600">Подсказка
+              <input id="tcHint" type="text" placeholder="Короткий совет" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </label>
+            <label class="text-xs font-bold text-slate-600">Пошаговое решение
+              <input id="tcSolution" type="text" placeholder="3x = 15 → x = 5" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </label>
+            <div class="md:col-span-2">
+              <button id="btnTcAdd" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">
+                + Добавить задачу в тренажёр
+              </button>
+            </div>
+          </div>
+          <div id="tcCustomList" class="space-y-2"></div>
+        </div>
+
+        <!-- Tab: PINs -->
+        <div id="tTabPins" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-600">Можно сбросить ПИН конкретного ученика или полностью обнулить результаты класса.</p>
+            <button id="btnResetClassAll" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">
+              Сбросить результаты класса
+            </button>
+          </div>
+          <div id="tPinsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Tab: Homework -->
+        <div id="tTabHw" class="hidden space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="btnHwRandom5" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer" type="button">🎲 5 случайных</button>
+            <button id="btnHwSave" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Сохранить ДЗ</button>
+            <button id="btnHwClear" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer" type="button">Очистить выбор</button>
+            <button id="btnHwRemove" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 cursor-pointer" type="button">Снять текущее ДЗ</button>
+          </div>
+          <div id="tHwList" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Tab: Topic Progress -->
+        <div id="tTabTopics" class="hidden space-y-3">
+          <div id="tTopicsStats" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING HELPER WIDGET -->
+  <button id="helperFab" class="helper-fab w-14 h-14 rounded-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-xl flex items-center justify-center text-2xl cursor-pointer hover:scale-105 transition" type="button" title="Алгебраический помощник">
+    <span>🧑‍🏫</span>
+    <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-purple-600 text-[11px] flex items-center justify-center border-2 border-white">✨</span>
+  </button>
+  <div id="helperPopover" class="helper-popover glass rounded-2xl p-4 space-y-2.5 border border-indigo-200">
+    <div class="flex items-center justify-between">
+      <div class="font-extrabold text-sm text-[#0c2340]">Помощник по алгебре ✨</div>
+      <button id="btnHelperClose" class="text-slate-400 hover:text-slate-700 text-sm cursor-pointer" type="button">✕</button>
+    </div>
+    <p id="helperMsg" class="text-sm text-slate-700 leading-relaxed">
+      Выбери задачу и не бойся ошибаться — на ошибках учатся! Если застрянешь, нажми «Подсказка» или открой черновик.
+    </p>
+    <div class="flex gap-2 pt-1">
+      <button id="btnHelperTip" class="pill-btn !bg-indigo-50 !text-indigo-700" type="button">Дай совет</button>
+      <button id="btnHelperFormulas" class="pill-btn" type="button">Формулы</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Formulas Modal -->
+  <div id="formulasModal" class="modal-backdrop">
+    <div class="modal-box max-w-4xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-[#0c2340]">Справочник формул · 7 класс</h3>
+        <button class="modal-close pill-btn" data-close="formulasModal" type="button">✕</button>
+      </div>
+      <div id="formulasTabs" class="flex flex-wrap gap-1.5"></div>
+      <div id="formulasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4 text-center">
+      <h3 id="pinModalTitle" class="text-lg font-extrabold text-[#0c2340]">Введи ПИН-код</h3>
+      <p id="pinModalSub" class="text-xs text-slate-600"></p>
+      <input id="pinModalInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-xl tracking-widest font-bold outline-none focus:border-indigo-500" />
+      <div class="flex gap-2">
+        <button class="modal-close flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 cursor-pointer" data-close="pinModal" type="button">Отмена</button>
+        <button id="btnPinSubmit" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Войти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Customization Modal -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-box max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#0c2340]">Настройка профиля</h3>
+        <button class="modal-close pill-btn" data-close="profileModal" type="button">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <div class="text-xs font-bold text-slate-600 mb-1.5">Аватар (инициалы или стикер)</div>
+          <div id="avatarStickerPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-slate-600 mb-1.5">Цвет фона</div>
+          <div id="avatarColorPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+        <label class="block text-xs font-bold text-slate-600">Новый ПИН-код (оставь пустым, чтобы убрать)
+          <input id="profilePinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Например: 1234" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </label>
+        <button id="btnSaveProfile" class="w-full py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shopModal" class="modal-backdrop">
+    <div class="modal-box max-w-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-[#0c2340]">Магазин 7 класса · 🪙 <span id="shopCoins">50</span></h3>
+        <button class="modal-close pill-btn" data-close="shopModal" type="button">✕</button>
+      </div>
+      <div id="shopTabs" class="flex flex-wrap gap-1.5"></div>
+      <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Wheel Modal -->
+  <div id="wheelModal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#0c2340]">🎡 Колесо удачи</h3>
+        <button class="modal-close pill-btn" data-close="wheelModal" type="button">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">1 бесплатное вращение каждый день!</p>
+      <div class="relative flex justify-center">
+        <div class="absolute -top-2 z-10 text-2xl">🔻</div>
+        <canvas id="wheelCanvas" width="260" height="260" class="rounded-full shadow-lg"></canvas>
+      </div>
+      <div id="wheelResultText" class="text-sm font-bold text-indigo-700 min-h-[24px]"></div>
+      <button id="btnSpinWheel" class="w-full py-2.5 rounded-xl font-bold text-sm bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:brightness-105 cursor-pointer" type="button">Крутить колесо!</button>
+    </div>
+  </div>
+
+  <!-- Streak Modal -->
+  <div id="streakModal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#0c2340]">🔥 Серия дней</h3>
+        <button class="modal-close pill-btn" data-close="streakModal" type="button">✕</button>
+      </div>
+      <div id="streakCountBig" class="text-5xl font-extrabold text-amber-500">0</div>
+      <p class="text-sm text-slate-600">Занимайся каждый день, чтобы растить серию! Заморозка защитит её при пропуске одного дня.</p>
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 flex items-center justify-between">
+        <span class="text-sm font-bold text-sky-900">❄ Заморозки: <span id="streakFreezesCount">0</span></span>
+        <button id="btnBuyFreeze" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white hover:bg-sky-500 cursor-pointer" type="button">+ ❄ (100 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Roulette (Who goes to the board?) Modal -->
+  <div id="rouletteModal" class="modal-backdrop">
+    <div class="modal-box max-w-md space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#0c2340]">🎲 Кто идёт к доске?</h3>
+        <button class="modal-close pill-btn" data-close="rouletteModal" type="button">✕</button>
+      </div>
+      <div id="rouletteDisplay" class="py-8 px-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-300 text-xl font-extrabold text-[#0c2340] min-h-[110px] flex items-center justify-center">
+        Нажми «Запустить»
+      </div>
+      <div class="flex gap-2">
+        <button id="btnRunRoulette" class="flex-1 py-3 rounded-xl font-bold text-sm bg-amber-400 text-[#0c2340] hover:bg-amber-300 cursor-pointer" type="button">🎲 Запустить рулетку</button>
+        <button id="btnPickRouletteWinner" class="hidden flex-1 py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Открыть профиль</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#0c2340]">Настройки</h3>
+        <button class="modal-close pill-btn" data-close="settingsModal" type="button">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Сохраняются для твоего браузера.</p>
+      <div class="space-y-3">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input id="setHelper" type="checkbox" class="mt-1 w-4 h-4 accent-indigo-600" />
+          <span class="text-sm"><b class="text-[#0c2340]">Помощник</b><br><span class="text-xs text-slate-500">Плавающий виджет с советами и похвалой</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input id="setSound" type="checkbox" class="mt-1 w-4 h-4 accent-indigo-600" />
+          <span class="text-sm"><b class="text-[#0c2340]">Звуковые эффекты</b><br><span class="text-xs text-slate-500">Щелчки, звуки верных ответов и наград</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input id="setSteps" type="checkbox" class="mt-1 w-4 h-4 accent-indigo-600" />
+          <span class="text-sm"><b class="text-[#0c2340]">Пошаговое решение</b><br><span class="text-xs text-slate-500">Показывать разбор даже при правильном ответе</span></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Copy/Import Modal -->
+  <div id="codeModal" class="modal-backdrop">
+    <div class="modal-box max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="codeModalTitle" class="text-lg font-extrabold text-[#0c2340]">Код результата</h3>
+        <button class="modal-close pill-btn" data-close="codeModal" type="button">✕</button>
+      </div>
+      <p id="codeModalDesc" class="text-xs text-slate-600"></p>
+      <textarea id="codeModalTextarea" rows="4" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs outline-none focus:border-indigo-500"></textarea>
+      <div class="flex gap-2">
+        <button class="modal-close flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 cursor-pointer" data-close="codeModal" type="button">Закрыть</button>
+        <button id="btnCodeAction" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer" type="button">Копировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini-Game Modal -->
+  <div id="miniGameModal" class="modal-backdrop">
+    <div class="modal-box max-w-lg space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="mgTitle" class="text-lg font-extrabold text-[#0c2340]">Мини-игра</h3>
+        <div class="flex items-center gap-2">
+          <span id="mgTimerBadge" class="pill-btn !bg-amber-50 !border-amber-200 !text-amber-800">60 с</span>
+          <button id="btnMgClose" class="pill-btn" type="button">✕</button>
+        </div>
+      </div>
+      <div id="mgBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4 text-center">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-[#0c2340]">Подтверждение</h3>
+      <p id="confirmText" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2">
+        <button class="modal-close flex-1 py-2.5 rounded-xl font-bold text-sm bg-slate-100 text-slate-700 cursor-pointer" data-close="confirmModal" type="button">Отмена</button>
+        <button id="btnConfirmOk" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">Да</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== CONSTANTS & ROSTER ====================
+    const STORAGE_KEY = 'algebra7_v3_oge_style';
+    const DEFAULT_TEACHER_PIN = '2026';
+
+    const STUDENTS_LIST = [
+      'Абрамчук Вера Андреевна',
+      'Антонкин Валерий Павлович',
+      'Бекиров Кирилл Витальевич',
+      'Билев Алексей Дмитриевич',
+      'Бочаров Дмитрий Сергеевич',
+      'Брюханова Мария Николаевна',
+      'Васильев Илья Павлович',
+      'Гранкова Мирослава Ильинична',
+      'Давыденко Ксения Денисовна',
+      'Егоров Александр Витальевич',
+      'Ерёмина Диана Алексеевна',
+      'Ершов Филипп Алексеевич',
+      'Зайцева Алина Сергеевна',
+      'Зенина Стэлла Сергеевна',
+      'Карнаухова Ксения Игоревна',
+      'Кохан Степан Сергеевич',
+      'Кудрин Данила Иванович',
+      'Лукьянчикова Анфиса Максимовна',
+      'Михайлов Матвей Владимирович',
+      'Мищенко Макар Дмитриевич',
+      'Плеханов Всеволод Дмитриевич',
+      'Пономарев Лукьян Денисович',
+      'Рахимзянова Анастасия Ильдаровна',
+      'Рудницкий Кирилл Артурович',
+      'Сайфулин Рафаэль Маратович',
+      'Сидорский Александр Денисович',
+      'Титов Роман Валентинович',
+      'Устюжанина Мария Максимовна',
+      'Филиппова Анастасия Андреевна',
+      'Фролов Матвей Владимирович',
+      'Цыбулько Максим Александрович',
+      'Ядрихинская Полина Сергеевна'
+    ];
+
+    const AVATAR_COLORS = ['#0ea5e9', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316'];
+    const AVATAR_STICKERS = ['', '🦊', '🐱', '🐼', '🦁', '🦉', '🚀', '⚡', '🎯', '🌟', '🦋', '🍀'];
+
+    const TOPICS = [
+      { id: 'expr', name: 'Выражения', icon: '🧮', desc: 'Дроби, знаки, раскрытие скобок', xpMult: 1, coins: 10 },
+      { id: 'linear', name: 'Линейные уравнения', icon: '⚖️', desc: 'Уравнения ax + b = c и скобки', xpMult: 1, coins: 10 },
+      { id: 'powers', name: 'Степени', icon: '✨', desc: 'Свойства степеней с натур. показателем', xpMult: 1, coins: 10 },
+      { id: 'poly', name: 'Многочлены', icon: '📦', desc: 'Сложение, вычитание, приведение подобных', xpMult: 1, coins: 10 },
+      { id: 'fsu', name: 'Формулы (ФСУ)', icon: '🔷', desc: 'Квадрат суммы, разности, разность квадратов', xpMult: 1, coins: 10 },
+      { id: 'func', name: 'Линейная функция', icon: '📈', desc: 'y = kx + b, угловой коэффициент, точки', xpMult: 1, coins: 10 },
+      { id: 'sys', name: 'Системы уравнений', icon: '🔗', desc: 'Подстановка и сложение', xpMult: 1, coins: 10 },
+      { id: 'olymp', name: 'Олимпиада · ×3 XP', icon: '🧠', desc: 'Хитрости, метод Гаусса, последняя цифра', xpMult: 3, coins: 30 }
+    ];
+
+    const LEVELS = [
+      { lvl: 1, min: 0, title: 'Новичок' },
+      { lvl: 2, min: 60, title: 'Искатель' },
+      { lvl: 3, min: 140, title: 'Знаток' },
+      { lvl: 4, min: 250, title: 'Алгебраист' },
+      { lvl: 5, min: 400, title: 'Решатель' },
+      { lvl: 6, min: 580, title: 'Стратег' },
+      { lvl: 7, min: 800, title: 'Мастер 7 кл.' },
+      { lvl: 8, min: 1050, title: 'Эксперт' },
+      { lvl: 9, min: 1350, title: 'Гроссмейстер' },
+      { lvl: 10, min: 1700, title: 'Легенда алгебры' }
+    ];
+
+    // Base task bank (deterministic IDs so mastery tracking works per task!)
+    const BASE_TASKS = [
+      // expr
+      { id: 'e1', topic: 'expr', prompt: 'Найдите значение выражения при x = −2:', formula: '3x + 11', answer: '5', hint: 'Подставь −2 вместо x и не забудь про знак минус.', solution: '3 · (−2) + 11 = −6 + 11 = 5.' },
+      { id: 'e2', topic: 'expr', prompt: 'Вычислите:', formula: '−4,5 + 2,7 − 1,2', answer: '-3', hint: 'Сначала сложи отрицательные числа.', solution: '(−4,5 − 1,2) + 2,7 = −5,7 + 2,7 = −3.' },
+      { id: 'e3', topic: 'expr', prompt: 'Найдите значение выражения:', formula: '2(3a − 4) − 6a', answer: '-8', hint: 'Раскрой скобки — слагаемые с a взаимно уничтожатся.', solution: '6a − 8 − 6a = −8.' },
+      { id: 'e4', topic: 'expr', prompt: 'Вычислите при b = 3:', formula: '5b − (2b + 4)', answer: '5', hint: 'Минус перед скобкой меняет знаки всех слагаемых внутри.', solution: '5b − 2b − 4 = 3b − 4 = 9 − 4 = 5.' },
+      { id: 'e5', topic: 'expr', prompt: 'Найдите 20% от числа 150:', formula: '0,2 · 150', answer: '30', hint: '20% — это 0,2 или пятая часть числа.', solution: '150 : 5 = 30.' },
+      { id: 'e6', topic: 'expr', prompt: 'Вычислите:', formula: '(−3) · (−4) − 15', answer: '-3', hint: 'Минус на минус даёт плюс.', solution: '12 − 15 = −3.' },
+      // linear
+      { id: 'l1', topic: 'linear', prompt: 'Решите уравнение:', formula: '4x − 7 = 13', answer: '5', hint: 'Перенеси −7 вправо со знаком +.', solution: '4x = 20 → x = 5.' },
+      { id: 'l2', topic: 'linear', prompt: 'Решите уравнение:', formula: '7x + 2 = 3x + 18', answer: '4', hint: 'Перенеси иксы влево, числа — вправо.', solution: '4x = 16 → x = 4.' },
+      { id: 'l3', topic: 'linear', prompt: 'Решите уравнение:', formula: '2(x − 3) = 8', answer: '7', hint: 'Сначала раздели обе части на 2.', solution: 'x − 3 = 4 → x = 7.' },
+      { id: 'l4', topic: 'linear', prompt: 'Решите уравнение:', formula: '5 − 2x = 11', answer: '-3', hint: 'Внимание на знак перед 2x!', solution: '−2x = 6 → x = −3.' },
+      { id: 'l5', topic: 'linear', prompt: 'Решите уравнение:', formula: '0,5x = −4', answer: '-8', hint: 'Умножь обе части на 2.', solution: 'x = −4 · 2 = −8.' },
+      { id: 'l6', topic: 'linear', prompt: 'Решите уравнение:', formula: '3(x + 1) − x = 11', answer: '4', hint: 'Раскрой скобки и приведи подобные.', solution: '3x + 3 − x = 11 → 2x = 8 → x = 4.' },
+      // powers
+      { id: 'p1', topic: 'powers', prompt: 'Найдите значение выражения:', formula: '2³ · 2²', answer: '32', hint: 'При умножении степеней с одинаковым основанием показатели складываются.', solution: '2³⁺² = 2⁵ = 32.' },
+      { id: 'p2', topic: 'powers', prompt: 'Вычислите:', formula: '5⁷ : 5⁵', answer: '25', hint: 'При делении степеней показатели вычитаются.', solution: '5⁷⁻⁵ = 5² = 25.' },
+      { id: 'p3', topic: 'powers', prompt: 'Найдите значение выражения:', formula: '(2²)³', answer: '64', hint: 'При возведении степени в степень показатели перемножаются.', solution: '2⁶ = 64.' },
+      { id: 'p4', topic: 'powers', prompt: 'Вычислите:', formula: '7⁰ + 3¹', answer: '4', hint: 'Любое ненулевое число в нулевой степени равно 1.', solution: '1 + 3 = 4.' },
+      { id: 'p5', topic: 'powers', prompt: 'Вычислите:', formula: '(−1)¹⁰⁰ + (−1)⁹⁹', answer: '0', hint: 'Чётная степень даёт +1, нечётная — −1.', solution: '1 + (−1) = 0.' },
+      { id: 'p6', topic: 'powers', prompt: 'Найдите значение выражения:', formula: '(3⁴ · 3²) : 3³', answer: '27', hint: 'Сначала сложи показатели в скобках, потом вычти 3.', solution: '3⁶ : 3³ = 3³ = 27.' },
+      // poly
+      { id: 'm1', topic: 'poly', prompt: 'Найдите коэффициент при x после приведения подобных:', formula: '5x − 3 + 2x + 7', answer: '7', hint: 'Сложи коэффициенты только при x.', solution: '(5 + 2)x + 4 = 7x + 4. Коэффициент: 7.' },
+      { id: 'm2', topic: 'poly', prompt: 'Найдите степень одночлена:', formula: '−4x³y²', answer: '5', hint: 'Сложи показатели всех буквенных множителей.', solution: '3 + 2 = 5.' },
+      { id: 'm3', topic: 'poly', prompt: 'Найдите значение многочлена при x = 2:', formula: 'x² + 3x − 4', answer: '6', hint: 'Подставь x = 2 аккуратно в каждый член.', solution: '4 + 6 − 4 = 6.' },
+      { id: 'm4', topic: 'poly', prompt: 'Вычислите свободный член после раскрытия скобок:', formula: '(2x − 3) − (x − 5)', answer: '2', hint: 'Свободный член — число без x.', solution: '2x − 3 − x + 5 = x + 2. Свободный член: 2.' },
+      { id: 'm5', topic: 'poly', prompt: 'При x = −1 найдите значение многочлена:', formula: '2x³ − x² + 5', answer: '2', hint: '(−1)³ = −1, а (−1)² = 1.', solution: '−2 − 1 + 5 = 2.' },
+      // fsu
+      { id: 'f1', topic: 'fsu', prompt: 'Вычислите с помощью разности квадратов:', formula: '15² − 14²', answer: '29', hint: 'a² − b² = (a − b)(a + b).', solution: '(15 − 14)(15 + 14) = 1 · 29 = 29.' },
+      { id: 'f2', topic: 'fsu', prompt: 'Найдите значение выражения при x = 3:', formula: '(x + 2)² − x²', answer: '16', hint: 'Раскрой квадрат суммы или подставь сразу.', solution: '5² − 3² = 25 − 9 = 16.' },
+      { id: 'f3', topic: 'fsu', prompt: 'Вычислите удобно:', formula: '51² − 2·51·1 + 1²', answer: '2500', hint: 'Это свёрнутый квадрат разности (a − b)².', solution: '(51 − 1)² = 50² = 2500.' },
+      { id: 'f4', topic: 'fsu', prompt: 'Вычислите:', formula: '18 · 22', answer: '396', hint: 'Представь как (20 − 2)(20 + 2).', solution: '20² − 2² = 400 − 4 = 396.' },
+      { id: 'f5', topic: 'fsu', prompt: 'Найдите значение выражения:', formula: '(7 + 3)² − 7² − 3²', answer: '42', hint: 'Остаётся только удвоенное произведение 2ab.', solution: '2 · 7 · 3 = 42.' },
+      // func
+      { id: 'g1', topic: 'func', prompt: 'Для функции y = 2x − 5 найдите y, если x = 4:', formula: 'y(4) = ?', answer: '3', hint: 'Подставь x = 4 в формулу.', solution: 'y = 2 · 4 − 5 = 3.' },
+      { id: 'g2', topic: 'func', prompt: 'При каком x значение функции y = 3x + 6 равно 0?', formula: '3x + 6 = 0', answer: '-2', hint: 'Реши простое уравнение.', solution: '3x = −6 → x = −2.' },
+      { id: 'g3', topic: 'func', prompt: 'Чему равен угловой коэффициент k у прямой?', formula: 'y = −4x + 7', answer: '-4', hint: 'k — это число перед x.', solution: 'Угловой коэффициент k = −4.' },
+      { id: 'g4', topic: 'func', prompt: 'В какой точке прямая пересекает ось Oy? Найдите координату y:', formula: 'y = 5x − 9', answer: '-9', hint: 'На оси Oy всегда x = 0.', solution: 'y = 5 · 0 − 9 = −9.' },
+      { id: 'g5', topic: 'func', prompt: 'График y = kx проходит через точку (2; 10). Найдите k:', formula: '10 = k · 2', answer: '5', hint: 'Подставь координаты точки в формулу.', solution: 'k = 10 : 2 = 5.' },
+      // sys
+      { id: 's1', topic: 'sys', prompt: 'Решите систему и найдите x:', formula: 'x + y = 10;  x − y = 4', answer: '7', hint: 'Сложи оба уравнения почленно.', solution: '2x = 14 → x = 7.' },
+      { id: 's2', topic: 'sys', prompt: 'Решите систему и найдите y:', formula: 'x + y = 12;  x − y = 2', answer: '5', hint: 'Вычти второе уравнение из первого.', solution: '2y = 10 → y = 5.' },
+      { id: 's3', topic: 'sys', prompt: 'Решите систему методом подстановки. Найдите x:', formula: 'y = 2x;  x + y = 9', answer: '3', hint: 'Замени y на 2x во втором уравнении.', solution: 'x + 2x = 9 → 3x = 9 → x = 3.' },
+      { id: 's4', topic: 'sys', prompt: 'Решите систему и найдите x + y:', formula: '2x + y = 11;  x + 2y = 10', answer: '7', hint: 'Сложи оба уравнения и раздели на 3!', solution: '3x + 3y = 21 → x + y = 7.' },
+      // olymp
+      { id: 'o1', topic: 'olymp', prompt: 'Метод Гаусса: найдите сумму всех чисел от 1 до 20:', formula: '1 + 2 + 3 + … + 20', answer: '210', hint: 'Сгруппируй парами: (1 + 20), (2 + 19)... всего 10 пар.', solution: '10 · 21 = 210.' },
+      { id: 'o2', topic: 'olymp', prompt: 'Какой цифрой оканчивается число 2¹⁰?', formula: 'Последняя цифра 2¹⁰', answer: '4', hint: 'Цикл последних цифр степеней 2: 2, 4, 8, 6 (длина 4).', solution: '10 = 4·2 + 2 → как у 2², последняя цифра 4.' },
+      { id: 'o3', topic: 'olymp', prompt: 'Известно, что x + 1/x = 5. Найдите x² + 1/x²:', formula: '(x + 1/x)² = 25', answer: '23', hint: 'Возведи обе части в квадрат: x² + 2 + 1/x² = 25.', solution: 'x² + 1/x² = 25 − 2 = 23.' },
+      { id: 'o4', topic: 'olymp', prompt: 'В классе на встрече 6 друзей пожали друг другу руки по 1 разу. Сколько было рукопожатий?', formula: 'n(n − 1) / 2', answer: '15', hint: 'Каждый пожал руку 5 другим, но каждое рукопожатие посчитали дважды.', solution: '6 · 5 / 2 = 15.' }
+    ];
+
+    const DIAG_TASKS = [
+      { id: 'd1', cat: 'expr', label: '№1 · Выражения и степени', prompt: 'Найдите значение выражения: 3⁴ · 3⁻² (или 3⁴ : 3²)', answer: '9', hint: 'Показатели вычитаются: 4 − 2 = 2.', solution: '3² = 9.' },
+      { id: 'd2', cat: 'expr', label: '№2 · Выражения и степени', prompt: 'Вычислите: 1,6 − 4,2 + 0,6', answer: '-2', hint: 'Сложи сначала 1,6 и 0,6.', solution: '2,2 − 4,2 = −2.' },
+      { id: 'd3', cat: 'expr', label: '№3 · Выражения и степени', prompt: 'Найдите значение выражения 2a − (a − 5) при a = 4', answer: '9', hint: 'Упрости: a + 5.', solution: '4 + 5 = 9.' },
+      { id: 'd4', cat: 'expr', label: '№4 · Выражения и степени', prompt: 'Вычислите с помощью ФСУ: 25² − 24²', answer: '49', hint: '(25 − 24)(25 + 24).', solution: '1 · 49 = 49.' },
+      { id: 'd5', cat: 'eq', label: '№5 · Уравнения и системы', prompt: 'Решите уравнение: 5x − 8 = 2x + 7', answer: '5', hint: '3x = 15.', solution: 'x = 15 : 3 = 5.' },
+      { id: 'd6', cat: 'eq', label: '№6 · Уравнения и системы', prompt: 'Решите уравнение: 3(x − 2) = 12', answer: '6', hint: 'Раздели на 3.', solution: 'x − 2 = 4 → x = 6.' },
+      { id: 'd7', cat: 'eq', label: '№7 · Уравнения и системы', prompt: 'В системе x + y = 14 и x − y = 6 найдите x', answer: '10', hint: 'Сложи уравнения.', solution: '2x = 20 → x = 10.' },
+      { id: 'd8', cat: 'eq', label: '№8 · Уравнения и системы', prompt: 'Решите уравнение: −2x + 9 = 1', answer: '4', hint: '−2x = −8.', solution: 'x = 4.' },
+      { id: 'd9', cat: 'func', label: '№9 · Функции и графики', prompt: 'Функция задана формулой y = −2x + 7. Найдите y(3)', answer: '1', hint: 'Подставь x = 3.', solution: '−6 + 7 = 1.' },
+      { id: 'd10', cat: 'func', label: '№10 · Функции и графики', prompt: 'Найдите угловой коэффициент прямой y = 6x − 11', answer: '6', hint: 'Число перед x.', solution: 'k = 6.' },
+      { id: 'd11', cat: 'func', label: '№11 · Функции и графики', prompt: 'В какой точке y = 4x − 8 пересекает ось Ox? Найдите x', answer: '2', hint: 'Поставь y = 0.', solution: '4x − 8 = 0 → x = 2.' },
+      { id: 'd12', cat: 'func', label: '№12 · Функции и графики', prompt: 'График y = kx проходит через (3; −12). Найдите k', answer: '-4', hint: '−12 = 3k.', solution: 'k = −4.' }
+    ];
+
+    const EDU_MODULES = [
+      {
+        id: 'linear', title: 'Линейные уравнения', subtitle: 'Перенос слагаемых и скобки',
+        theory: [
+          { n: 1, t: 'Общий вид', b: 'Линейное уравнение имеет вид ax = b. Если a ≠ 0, то единственный корень x = b / a.' },
+          { n: 2, t: 'Правило переноса', b: 'При переносе слагаемого через знак «=» его знак меняется на противоположный: 5x − 3 = 12 → 5x = 12 + 3.' },
+          { n: 3, t: 'Раскрытие скобок', b: 'Если перед скобкой минус, меняем все знаки внутри: −(x − 4) = −x + 4.' }
+        ],
+        practice: [
+          { id: 'edu_l1', prompt: 'Решите: 6x − 4 = 14', answer: '3', hint: '6x = 18' },
+          { id: 'edu_l2', prompt: 'Решите: 2(x + 5) = 16', answer: '3', hint: 'x + 5 = 8' },
+          { id: 'edu_l3', prompt: 'Решите: 8x − 3 = 5x + 9', answer: '4', hint: '3x = 12' }
+        ]
+      },
+      {
+        id: 'powers', title: 'Свойства степеней', subtitle: 'Умножение, деление, степень степени',
+        theory: [
+          { n: 1, t: 'Умножение степеней', b: 'aᵐ · aⁿ = aᵐ⁺ⁿ — основание остаётся прежним, показатели складываются.' },
+          { n: 2, t: 'Деление степеней', b: 'aᵐ : aⁿ = aᵐ⁻ⁿ — показатели вычитаются (при a ≠ 0).' },
+          { n: 3, t: 'Нулевая степень', b: 'Любое число a ≠ 0 в нулевой степени равно 1: a⁰ = 1.' }
+        ],
+        practice: [
+          { id: 'edu_p1', prompt: 'Вычислите: 3² · 3¹', answer: '27', hint: '3³' },
+          { id: 'edu_p2', prompt: 'Вычислите: 2⁶ : 2³', answer: '8', hint: '2³' },
+          { id: 'edu_p3', prompt: 'Вычислите: 9⁰ + 2²', answer: '5', hint: '1 + 4' }
+        ]
+      },
+      {
+        id: 'fsu', title: 'Формулы (ФСУ)', subtitle: 'Квадрат суммы, разности, разность квадратов',
+        theory: [
+          { n: 1, t: 'Квадрат суммы', b: '(a + b)² = a² + 2ab + b². Не забывай удвоенное произведение 2ab!' },
+          { n: 2, t: 'Квадрат разности', b: '(a − b)² = a² − 2ab + b².' },
+          { n: 3, t: 'Разность квадратов', b: 'a² − b² = (a − b)(a + b). Удобно для быстрого счёта!' }
+        ],
+        practice: [
+          { id: 'edu_f1', prompt: 'Вычислите: 12² − 11²', answer: '23', hint: '(12−11)(12+11)' },
+          { id: 'edu_f2', prompt: 'Вычислите: 31² − 2·31·1 + 1²', answer: '900', hint: '(31−1)²' },
+          { id: 'edu_f3', prompt: 'Найдите 2ab в разложении (4 + 5)²', answer: '40', hint: '2 · 4 · 5' }
+        ]
+      },
+      {
+        id: 'func', title: 'Линейная функция', subtitle: 'Прямая y = kx + b',
+        theory: [
+          { n: 1, t: 'Коэффициент k', b: 'k — угловой коэффициент (наклон прямой). Если k > 0, прямая идёт вверх; если k < 0 — вниз.' },
+          { n: 2, t: 'Коэффициент b', b: 'Точка пересечения с осью Oy всегда (0; b).' },
+          { n: 3, t: 'Параллельность', b: 'Две прямые параллельны, если их угловые коэффициенты k равны.' }
+        ],
+        practice: [
+          { id: 'edu_g1', prompt: 'Найдите y(2) для y = 3x − 1', answer: '5', hint: '6 − 1' },
+          { id: 'edu_g2', prompt: 'Найдите k в формуле y = −7x + 4', answer: '-7', hint: 'Число перед x' },
+          { id: 'edu_g3', prompt: 'Найдите b в формуле y = 2x − 6', answer: '-6', hint: 'Свободный член' }
+        ]
+      }
+    ];
+
+    const FORMULAS_DATA = [
+      { cat: 'expr', badge: 'База', title: 'Раскрытие скобок', rules: ['a(b + c) = ab + ac', '−(b − c) = −b + c', 'Минус на минус даёт плюс'], example: '−2(x − 3) = −2x + 6', topic: 'expr' },
+      { cat: 'linear', badge: 'Уравнения', title: 'Линейное уравнение', rules: ['ax = b → x = b / a (a ≠ 0)', 'Перенос через «=» меняет знак'], example: '4x − 7 = 13 → 4x = 20 → x = 5', topic: 'linear' },
+      { cat: 'powers', badge: 'Степени', title: 'Свойства степеней', rules: ['aᵐ · aⁿ = aᵐ⁺ⁿ', 'aᵐ : aⁿ = aᵐ⁻ⁿ', '(aᵐ)ⁿ = aᵐ·ⁿ', 'a⁰ = 1 (a ≠ 0)'], example: '2³ · 2² = 2⁵ = 32', topic: 'powers' },
+      { cat: 'fsu', badge: 'ФСУ', title: 'Формулы сокращённого умножения', rules: ['(a + b)² = a² + 2ab + b²', '(a − b)² = a² − 2ab + b²', 'a² − b² = (a − b)(a + b)'], example: '15² − 14² = 1 · 29 = 29', topic: 'fsu' },
+      { cat: 'func', badge: 'Функции', title: 'Линейная функция', rules: ['y = kx + b — график прямая', 'k — наклон, b — точка на оси Oy', 'Параллельны при равных k'], example: 'y = 2x − 5 пересекает Oy в (0; −5)', topic: 'func' },
+      { cat: 'sys', badge: 'Системы', title: 'Системы двух уравнений', rules: ['Метод подстановки: вырази x или y', 'Метод сложения: сложи/вычти уравнения'], example: 'x + y = 10, x − y = 4 → 2x = 14 → x = 7', topic: 'sys' },
+      { cat: 'olymp', badge: 'Олимпиада · ×3 XP', title: 'Метод Гаусса (сумма 1..n)', rules: ['1 + 2 + … + n = n(n + 1) / 2', 'Группируй крайние числа парами'], example: '1 + … + 20 = 20 · 21 / 2 = 210', topic: 'olymp' },
+      { cat: 'olymp', badge: 'Олимпиада · ×3 XP', title: 'Последняя цифра и графы', rules: ['Цикл последних цифр у 2ⁿ: 2, 4, 8, 6', 'Рукопожатия: n(n − 1) / 2'], example: '6 друзей → 6 · 5 / 2 = 15', topic: 'olymp' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'ring_gold', tab: 'Рамки', name: 'Золотая рамка', desc: 'Сияющее кольцо вокруг аватара', price: 60, type: 'ring', val: 'avatar-ring-gold' },
+      { id: 'ring_neon', tab: 'Рамки', name: 'Неоновая рамка', desc: 'Яркая бирюзовая обводка', price: 70, type: 'ring', val: 'avatar-ring-neon' },
+      { id: 'ring_violet', tab: 'Рамки', name: 'Фиолетовая аура', desc: 'Стиль мастера алгебры', price: 80, type: 'ring', val: 'avatar-ring-violet' },
+      { id: 'title_lucky', tab: 'Титулы', name: 'Везунчик 🍀', desc: 'Титул рядом с именем в рейтинге', price: 50, type: 'title', val: 'Везунчик 🍀' },
+      { id: 'title_boss', tab: 'Титулы', name: 'Без «Беда...» 😎', desc: 'Значок спокойного решателя', price: 75, type: 'title', val: 'Без «Беда...» 😎' },
+      { id: 'title_squad', tab: 'Титулы', name: 'Мастер ФСУ ⚡', desc: 'Элитный титул 7 класса', price: 100, type: 'title', val: 'Мастер ФСУ ⚡' },
+      { id: 'theme_sunset', tab: 'Темы', name: 'Закат', desc: 'Тёплый персиково-золотой фон', price: 90, type: 'theme', val: 'theme-sunset' },
+      { id: 'theme_mint', tab: 'Темы', name: 'Мятный бриз', desc: 'Свежая зелёно-голубая палитра', price: 90, type: 'theme', val: 'theme-mint' },
+      { id: 'theme_lavender', tab: 'Темы', name: 'Лаванда', desc: 'Нежно-сиреневая тема', price: 90, type: 'theme', val: 'theme-lavender' },
+      { id: 'boost_x2', tab: 'Бусты ⚡', name: 'Буст ×2 XP (1 раунд)', desc: 'Удваивает опыт в следующей тренировке', price: 45, type: 'boost', val: 'x2xp' }
+    ];
+
+    const HELPER_TIPS = [
+      'Если в уравнении есть скобки, сначала раскрой их внимательно, следя за знаком минус!',
+      'Формула разности квадратов a² − b² = (a − b)(a + b) экономит кучу времени при счёте.',
+      'В системах уравнений часто быстрее сложить уравнения, чем выражать переменную.',
+      'На оси Oy координата x всегда равна 0 — просто подставь 0 в y = kx + b!',
+      'Не торопись в блице: сначала точность, потом скорость. Вот умница!'
+    ];
+
+    const TF_QUESTIONS = [
+      { q: 'При умножении степеней с одинаковым основанием показатели складываются.', ok: true },
+      { q: '(a + b)² всегда равно a² + b².', ok: false },
+      { q: 'Любое ненулевое число в нулевой степени равно 1.', ok: true },
+      { q: 'Графиком линейной функции y = kx + b является парабола.', ok: false },
+      { q: 'Прямые y = 2x + 3 и y = 2x − 5 параллельны.', ok: true },
+      { q: '−(x − 4) равно −x − 4.', ok: false },
+      { q: 'Угловой коэффициент прямой y = −3x + 7 равен −3.', ok: true },
+      { q: 'a² − b² = (a − b)(a + b).', ok: true }
+    ];
+
+    const MEM_PAIRS = [
+      ['(a + b)²', 'a² + 2ab + b²'],
+      ['a² − b²', '(a−b)(a+b)'],
+      ['aᵐ · aⁿ', 'aᵐ⁺ⁿ'],
+      ['aᵐ : aⁿ', 'aᵐ⁻ⁿ'],
+      ['a⁰ (a≠0)', '1'],
+      ['(aᵐ)ⁿ', 'aᵐ·ⁿ']
+    ];
+
+    // ==================== STATE ====================
+    function makeEmptyProfile(name, idx) {
+      return {
+        name,
+        idx,
+        xp: 0,
+        coins: 50,
+        streak: 0,
+        bestStreak: 0,
+        freezes: 0,
+        lastActiveDay: '',
+        lastWheelDay: '',
+        answered: 0,
+        correct: 0,
+        masteredIds: [],
+        diagSolvedIds: [],
+        eduSolvedIds: [],
+        hwSolvedIds: [],
+        dailySolvedDay: '',
+        mistakeIds: [],
+        topicStats: {},
+        pin: '',
+        sticker: '',
+        color: AVATAR_COLORS[idx % AVATAR_COLORS.length],
+        owned: [],
+        equippedRing: '',
+        equippedTitle: '',
+        equippedTheme: '',
+        boostX2: false
+      };
+    }
+
+    function createDefaultState() {
+      const profiles = {};
+      STUDENTS_LIST.forEach((n, i) => { profiles[n] = makeEmptyProfile(n, i); });
+      return {
+        profiles,
+        currentStudent: '',
+        customTasks: [],
+        homeworkIds: [],
+        teacherPin: DEFAULT_TEACHER_PIN,
+        teacherUnlocked: false,
+        settings: { helper: true, sound: true, steps: true },
+        sortBy: 'xp'
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const merged = { ...def, ...parsed, settings: { ...def.settings, ...(parsed.settings || {}) } };
+        STUDENTS_LIST.forEach((n, i) => {
+          merged.profiles[n] = { ...makeEmptyProfile(n, i), ...(parsed.profiles && parsed.profiles[n] ? parsed.profiles[n] : {}) };
+        });
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getAllTasks() {
+      return [...BASE_TASKS, ...(state.customTasks || [])];
+    }
+    function getProfile(name = state.currentStudent) {
+      return name && state.profiles[name] ? state.profiles[name] : null;
+    }
+    function getTodayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function getLevelInfo(xp) {
+      let cur = LEVELS[0], next = LEVELS[1];
+      for (let i = 0; i < LEVELS.length; i++) {
+        if (xp >= LEVELS[i].min) {
+          cur = LEVELS[i];
+          next = LEVELS[i + 1] || { lvl: cur.lvl + 1, min: cur.min + 400, title: cur.title };
+        }
+      }
+      const pct = Math.min(100, Math.round(((xp - cur.min) / Math.max(1, next.min - cur.min)) * 100));
+      return { ...cur, nextMin: next.min, pct };
+    }
+    function normAns(s) {
+      return String(s || '').trim().toLowerCase().replace(/−/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+    }
+
+    // ==================== AUDIO (Web Audio API) ====================
+    let audioCtx = null;
+    function playTone(freq, dur = 0.12, type = 'sine') {
+      if (!state.settings.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    // ==================== UI HELPERS ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    let confirmCallback = null;
+    function askConfirm(title, text, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmText').textContent = text;
+      confirmCallback = cb;
+      openModal('confirmModal');
+    }
+
+    function getInitials(fullName) {
+      const parts = fullName.trim().split(/\s+/);
+      return ((parts[0] || '')[0] || '') + ((parts[1] || '')[0] || '');
+    }
+
+    function showView(viewId) {
+      stopQuizTimer();
+      stopMgTimer();
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateHeader();
+    }
+
+    function applyTheme() {
+      document.body.classList.remove('theme-sunset', 'theme-mint', 'theme-lavender');
+      const p = getProfile();
+      if (p && p.equippedTheme) document.body.classList.add(p.equippedTheme);
+      document.getElementById('helperFab').style.display = state.settings.helper ? 'flex' : 'none';
+      if (!state.settings.helper) document.getElementById('helperPopover').classList.remove('open');
+    }
+
+    function updateHeader() {
+      const p = getProfile();
+      const totalTasks = getAllTasks().length;
+      if (p) {
+        const li = getLevelInfo(p.xp);
+        document.getElementById('hdrStudentName').textContent = p.name.split(' ')[0];
+        document.getElementById('hdrLevelBadge').textContent = 'Ур. ' + li.lvl;
+        document.getElementById('hdrXp').textContent = p.xp + ' XP';
+        document.getElementById('hdrStreak').textContent = p.streak;
+        document.getElementById('hdrProgress').textContent = p.masteredIds.length + ' / ' + totalTasks;
+      } else {
+        document.getElementById('hdrStudentName').textContent = 'Выбрать';
+        document.getElementById('hdrLevelBadge').textContent = 'Ур. 1';
+        document.getElementById('hdrXp').textContent = '0 XP';
+        document.getElementById('hdrStreak').textContent = '0';
+        document.getElementById('hdrProgress').textContent = '0 / ' + totalTasks;
+      }
+      applyTheme();
+    }
+
+    function touchDailyStreak(p) {
+      const today = getTodayStr();
+      if (p.lastActiveDay === today) return;
+      if (p.lastActiveDay) {
+        const prev = new Date(p.lastActiveDay);
+        const now = new Date(today);
+        const diff = Math.round((now - prev) / 86400000);
+        if (diff === 1) {
+          p.streak += 1;
+        } else if (diff === 2 && p.freezes > 0) {
+          p.freezes -= 1;
+          p.streak += 1;
+          showToast('❄ Заморозка спасла твою серию!');
+        } else if (diff > 1) {
+          p.streak = 1;
+        }
+      } else {
+        p.streak = 1;
+      }
+      p.lastActiveDay = today;
+      if (p.streak > p.bestStreak) p.bestStreak = p.streak;
+    }
+
+    function requireStudent() {
+      if (!getProfile()) {
+        showToast('Сначала выбери себя в списке 7 класса');
+        showView('viewStudents');
+        return false;
+      }
+      return true;
+    }
+
+    // ==================== STUDENTS VIEW ====================
+    function renderStudentsGrid() {
+      const query = document.getElementById('studentSearch').value.trim().toLowerCase();
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !query);
+      const grid = document.getElementById('studentsGrid');
+      const totalTasks = getAllTasks().length;
+      const list = STUDENTS_LIST.filter(n => n.toLowerCase().includes(query));
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-sm text-slate-500">Ученик не найден.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(name => {
+        const p = state.profiles[name];
+        const acc = p.answered > 0 ? Math.round((p.correct / p.answered) * 100) + '%' : '—';
+        const avatarTxt = p.sticker || getInitials(name);
+        return `
+          <button type="button" data-student="${name.replace(/"/g, '&quot;')}" class="student-card glass-card rounded-2xl p-3.5 text-left flex items-center gap-3 cursor-pointer w-full">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-extrabold text-white shrink-0 ${p.equippedRing}" style="background:${p.color}">${avatarTxt}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-sm text-[#0c2340] truncate">${name}</span>
+                ${p.pin ? '<span class="text-emerald-600 text-xs" title="Защищено ПИН-кодом">🔒</span>' : ''}
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${p.xp} XP</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">${p.masteredIds.length}/${totalTasks}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Точн. ${acc}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.student-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.student;
+          const p = state.profiles[name];
+          if (p.pin) {
+            openPinDialog(`Профиль: ${name}`, 'Введи свой ПИН-код', (entered) => {
+              if (entered === p.pin) {
+                enterStudent(name);
+              } else {
+                playTone(220, 0.2, 'sawtooth');
+                showToast('Неверный ПИН-код');
+              }
+            });
+          } else {
+            enterStudent(name);
+          }
+        });
+      });
+    }
+
+    function enterStudent(name) {
+      state.currentStudent = name;
+      saveState();
+      playTone(580, 0.1);
+      renderHome();
+      showView('viewHome');
+    }
+
+    // ==================== HOME VIEW ====================
+    function renderHome() {
+      const p = getProfile();
+      if (!p) return showView('viewStudents');
+      const li = getLevelInfo(p.xp);
+      const totalTasks = getAllTasks().length;
+      const avatarEl = document.getElementById('homeAvatar');
+      avatarEl.textContent = p.sticker || getInitials(p.name);
+      avatarEl.style.background = p.color;
+      avatarEl.className = `w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-white shadow-md shrink-0 ${p.equippedRing}`;
+
+      document.getElementById('homeLevelText').textContent = `Уровень ${li.lvl} · ${li.title}`;
+      document.getElementById('homeStudentName').textContent = p.name;
+      const titleBadge = document.getElementById('homeTitleBadge');
+      if (p.equippedTitle) {
+        titleBadge.textContent = p.equippedTitle;
+        titleBadge.classList.remove('hidden');
+      } else {
+        titleBadge.classList.add('hidden');
+      }
+
+      document.getElementById('homeStatMastered').textContent = `${p.masteredIds.length} / ${totalTasks}`;
+      document.getElementById('homeStatAccuracy').textContent = p.answered > 0 ? Math.round((p.correct / p.answered) * 100) + '%' : '—';
+      document.getElementById('homeStatBestStreak').textContent = p.bestStreak;
+      document.getElementById('homeLevelXpLabel').textContent = `${p.xp} / ${li.nextMin} XP`;
+      document.getElementById('homeLevelBar').style.width = `${li.pct}%`;
+      document.getElementById('homeCoins').textContent = p.coins;
+      document.getElementById('btnQuickMistakes').textContent = `Ошибки (${p.mistakeIds.length})`;
+
+      const today = getTodayStr();
+      const solvedDailyTotal = STUDENTS_LIST.filter(n => state.profiles[n].dailySolvedDay === today).length;
+      document.getElementById('dailySolvedCount').textContent = `${solvedDailyTotal} / 32`;
+      document.getElementById('btnStartDaily').textContent = p.dailySolvedDay === today ? '✓ Выполнено сегодня' : 'Решить (×2 XP)';
+
+      const hwIds = state.homeworkIds || [];
+      const hwDone = hwIds.filter(id => p.hwSolvedIds.includes(id)).length;
+      document.getElementById('hwStatusBadge').textContent = `${hwDone} / ${hwIds.length}`;
+      document.getElementById('hwCardDesc').textContent = hwIds.length > 0 ? `Учитель назначил ${hwIds.length} задач. Выполни все!` : 'Учитель ещё не назначил подборку ДЗ.';
+
+      const sorted = [...STUDENTS_LIST].map(n => state.profiles[n]).sort((a, b) => b.xp - a.xp);
+      document.getElementById('weeklyLeaderText').textContent = sorted[0].xp > 0
+        ? `Лидер: ${sorted[0].name.split(' ').slice(0, 2).join(' ')} (${sorted[0].xp} XP)`
+        : 'Пока нет лидера — стань первым в рейтинге!';
+
+      // Topics grid
+      const tg = document.getElementById('topicsGrid');
+      const all = getAllTasks();
+      tg.innerHTML = TOPICS.map(t => {
+        const tTasks = all.filter(x => x.topic === t.id);
+        const tDone = tTasks.filter(x => p.masteredIds.includes(x.id)).length;
+        const pct = tTasks.length ? Math.round((tDone / tTasks.length) * 100) : 0;
+        return `
+          <button type="button" data-topic="${t.id}" class="topic-card glass-card rounded-2xl p-4 text-left flex flex-col justify-between cursor-pointer">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${t.icon}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${t.xpMult > 1 ? 'bg-purple-100 text-purple-700' : 'bg-sky-50 text-sky-700'}">${tDone}/${tTasks.length}</span>
+              </div>
+              <div class="font-extrabold text-sm text-[#0c2340] mt-2">${t.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${t.desc}</div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-3">
+              <div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      tg.querySelectorAll('.topic-card').forEach(btn => {
+        btn.addEventListener('click', () => startQuiz('topic', btn.dataset.topic));
+      });
+
+      // Achievements
+      const achs = [
+        { label: '🌱 Первый шаг', ok: p.answered >= 1 },
+        { label: '🔥 Серия 5', ok: p.bestStreak >= 5 },
+        { label: '⭐ 100 XP', ok: p.xp >= 100 },
+        { label: '🎯 Снайпер (10 верных)', ok: p.correct >= 10 },
+        { label: '🧠 Олимпиадник', ok: p.masteredIds.some(id => id.startsWith('o')) }
+      ];
+      document.getElementById('achievementsRow').innerHTML = achs.map(a =>
+        `<span class="text-xs font-bold px-3 py-1.5 rounded-full border ${a.ok ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-100 border-slate-200 text-slate-400'}">${a.label}</span>`
+      ).join('');
+
+      updateHeader();
+    }
+
+    // ==================== QUIZ ENGINE ====================
+    let quizState = null;
+    let quizTimerInt = null;
+
+    function stopQuizTimer() {
+      if (quizTimerInt) { clearInterval(quizTimerInt); quizTimerInt = null; }
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(mode, param) {
+      if (!requireStudent()) return;
+      const p = getProfile();
+      const all = getAllTasks();
+      let tasks = [];
+      let title = 'Тренажёр';
+      let lives = 0;
+      let timeSec = 0;
+      let mult = 1;
+
+      if (mode === 'topic') {
+        const tInfo = TOPICS.find(t => t.id === param);
+        tasks = shuffle(all.filter(x => x.topic === param));
+        title = tInfo ? tInfo.name : 'Тема';
+        mult = tInfo ? tInfo.xpMult : 1;
+      } else if (mode === 'mix') {
+        tasks = shuffle(all).slice(0, 10);
+        title = 'Микс (10 задач)';
+      } else if (mode === 'blitz') {
+        tasks = shuffle(all);
+        title = '⚡ Блиц на 2 мин';
+        timeSec = 120;
+      } else if (mode === 'mistakes') {
+        tasks = all.filter(x => p.mistakeIds.includes(x.id));
+        if (!tasks.length) return showToast('Отлично! Сохранённых ошибок нет.');
+        title = 'Работа над ошибками';
+      } else if (mode === 'daily') {
+        const dayIdx = Math.floor(Date.now() / 86400000) % all.length;
+        tasks = [all[dayIdx]];
+        title = 'Задача дня · ×2 XP';
+        mult = 2;
+      } else if (mode === 'exam') {
+        tasks = shuffle(all).slice(0, 5);
+        title = 'Экспресс-зачёт';
+        lives = 3;
+      } else if (mode === 'hw') {
+        tasks = all.filter(x => (state.homeworkIds || []).includes(x.id));
+        if (!tasks.length) return showToast('Учитель ещё не назначил домашнее задание.');
+        title = 'Домашнее задание';
+      }
+
+      if (!tasks.length) return showToast('В этом разделе пока нет задач.');
+
+      quizState = {
+        mode, param, title, tasks, idx: 0, correct: 0, xpEarned: 0, coinsEarned: 0,
+        lives, timeLeft: timeSec, mult, results: [], answeredCurrent: false
+      };
+
+      document.getElementById('quizModeTitle').textContent = title;
+      document.getElementById('quizLives').classList.toggle('hidden', lives === 0);
+      document.getElementById('quizTimer').classList.toggle('hidden', timeSec === 0);
+      document.getElementById('scratchWrapper').classList.add('hidden');
+      showView('viewQuiz');
+
+      if (timeSec > 0) {
+        updateTimerBadge();
+        quizTimerInt = setInterval(() => {
+          quizState.timeLeft -= 1;
+          updateTimerBadge();
+          if (quizState.timeLeft <= 0) finishQuiz();
+        }, 1000);
+      }
+
+      renderQuizQuestion();
+    }
+
+    function updateTimerBadge() {
+      const m = Math.floor(Math.max(0, quizState.timeLeft) / 60);
+      const s = Math.max(0, quizState.timeLeft) % 60;
+      document.getElementById('quizTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderQuizQuestion() {
+      const q = quizState.tasks[quizState.idx];
+      if (!q) return finishQuiz();
+      quizState.answeredCurrent = false;
+      const tInfo = TOPICS.find(t => t.id === q.topic) || { name: q.topic, coins: 10, xpMult: 1 };
+      const p = getProfile();
+      const boostMult = (p && p.boostX2) ? 2 : 1;
+      const xpGain = 10 * Math.max(quizState.mult, tInfo.xpMult || 1) * boostMult;
+      const coinGain = (tInfo.coins || 10) * (quizState.mode === 'daily' ? 2 : 1);
+
+      document.getElementById('quizCounter').textContent = `${quizState.idx + 1} / ${quizState.tasks.length}`;
+      document.getElementById('quizProgressBar').style.width = `${Math.round(((quizState.idx + 1) / quizState.tasks.length) * 100)}%`;
+      document.getElementById('quizTopicBadge').textContent = tInfo.name;
+      document.getElementById('quizRewardBadge').textContent = `+${xpGain} XP · +${coinGain} 🪙`;
+      document.getElementById('quizPrompt').textContent = q.prompt;
+      const fEl = document.getElementById('quizFormula');
+      if (q.formula) { fEl.textContent = q.formula; fEl.classList.remove('hidden'); } else { fEl.classList.add('hidden'); }
+      if (quizState.lives > 0) document.getElementById('quizLives').textContent = '❤️'.repeat(quizState.lives);
+
+      document.getElementById('quizHintBox').classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('btnQuizNext').classList.add('hidden');
+      document.getElementById('btnQuizCheck').classList.remove('hidden');
+
+      if (q.choices && q.choices.length >= 2) {
+        document.getElementById('quizInputArea').classList.add('hidden');
+        const ca = document.getElementById('quizChoicesArea');
+        ca.classList.remove('hidden');
+        ca.innerHTML = q.choices.map(ch =>
+          `<button type="button" class="q-choice py-3 px-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 font-bold text-[#0c2340] cursor-pointer text-left">${ch}</button>`
+        ).join('');
+        ca.querySelectorAll('.q-choice').forEach(b => {
+          b.addEventListener('click', () => submitQuizAnswer(b.textContent));
+        });
+      } else {
+        document.getElementById('quizChoicesArea').classList.add('hidden');
+        document.getElementById('quizInputArea').classList.remove('hidden');
+        const inp = document.getElementById('quizAnswerInput');
+        inp.value = '';
+        inp.disabled = false;
+        inp.focus();
+      }
+    }
+
+    function submitQuizAnswer(rawUserAns) {
+      if (!quizState || quizState.answeredCurrent) return;
+      const q = quizState.tasks[quizState.idx];
+      const userAns = rawUserAns !== undefined ? rawUserAns : document.getElementById('quizAnswerInput').value;
+      if (!String(userAns).trim()) return showToast('Введи ответ!');
+
+      quizState.answeredCurrent = true;
+      const ok = normAns(userAns) === normAns(q.answer);
+      const p = getProfile();
+      touchDailyStreak(p);
+      p.answered += 1;
+      if (!p.topicStats[q.topic]) p.topicStats[q.topic] = { a: 0, c: 0 };
+      p.topicStats[q.topic].a += 1;
+
+      const tInfo = TOPICS.find(t => t.id === q.topic) || { coins: 10, xpMult: 1 };
+      const boostMult = p.boostX2 ? 2 : 1;
+      const xpGain = 10 * Math.max(quizState.mult, tInfo.xpMult || 1) * boostMult;
+      const coinGain = (tInfo.coins || 10) * (quizState.mode === 'daily' ? 2 : 1);
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+      if (ok) {
+        playTone(660, 0.14);
+        quizState.correct += 1;
+        quizState.xpEarned += xpGain;
+        quizState.coinsEarned += coinGain;
+        p.correct += 1;
+        p.topicStats[q.topic].c += 1;
+        p.xp += xpGain;
+        p.coins += coinGain;
+        if (!p.masteredIds.includes(q.id)) p.masteredIds.push(q.id);
+        p.mistakeIds = p.mistakeIds.filter(id => id !== q.id);
+        if (quizState.mode === 'hw' && !p.hwSolvedIds.includes(q.id)) p.hwSolvedIds.push(q.id);
+        if (quizState.mode === 'daily') p.dailySolvedDay = getTodayStr();
+
+        fb.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-900');
+        fb.innerHTML = `<div class="font-extrabold">✅ Вот умница! Верно (+${xpGain} XP, +${coinGain} 🪙)</div>` +
+          (state.settings.steps && q.solution ? `<div><b>Пошаговое решение:</b> ${q.solution}</div>` : '');
+      } else {
+        playTone(210, 0.22, 'sawtooth');
+        if (!p.mistakeIds.includes(q.id)) p.mistakeIds.push(q.id);
+        if (quizState.lives > 0) {
+          quizState.lives -= 1;
+          document.getElementById('quizLives').textContent = quizState.lives > 0 ? '❤️'.repeat(quizState.lives) : '💔';
+        }
+        fb.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-900');
+        fb.innerHTML = `<div class="font-extrabold">❌ Неверно. Правильный ответ: ${q.answer}</div>` +
+          (q.solution ? `<div><b>Разбор:</b> ${q.solution}</div>` : '');
+      }
+
+      quizState.results.push({ q, userAns, ok });
+      saveState();
+      updateHeader();
+
+      document.getElementById('quizAnswerInput').disabled = true;
+      document.getElementById('btnQuizCheck').classList.add('hidden');
+      const nextBtn = document.getElementById('btnQuizNext');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = (quizState.lives === 0 && quizState.mode === 'exam') || quizState.idx + 1 >= quizState.tasks.length ? 'К результатам →' : 'Далее →';
+    }
+
+    function nextQuizQuestion() {
+      if (!quizState) return;
+      if (quizState.mode === 'exam' && quizState.lives === 0) return finishQuiz();
+      quizState.idx += 1;
+      if (quizState.idx >= quizState.tasks.length) return finishQuiz();
+      renderQuizQuestion();
+    }
+
+    function finishQuiz() {
+      stopQuizTimer();
+      const p = getProfile();
+      if (p && p.boostX2) p.boostX2 = false;
+      if (quizState.mode === 'exam' && quizState.lives > 0 && quizState.correct >= 4) {
+        p.xp += 100; p.coins += 80;
+        quizState.xpEarned += 100; quizState.coinsEarned += 80;
+        showToast('🏆 Зачёт сдан! Бонус +100 XP и +80 🪙!');
+      }
+      saveState();
+      updateHeader();
+
+      const total = quizState.results.length;
+      const acc = total > 0 ? Math.round((quizState.correct / total) * 100) : 0;
+      document.getElementById('resScore').textContent = `${quizState.correct} / ${total}`;
+      document.getElementById('resAccuracy').textContent = acc + '%';
+      document.getElementById('resXp').textContent = `+${quizState.xpEarned} XP`;
+      document.getElementById('resCoins').textContent = `+${quizState.coinsEarned} 🪙`;
+
+      const hasMistakes = quizState.results.some(r => !r.ok);
+      document.getElementById('btnResMistakes').classList.toggle('hidden', !hasMistakes);
+
+      document.getElementById('resBreakdown').innerHTML = quizState.results.map(r => `
+        <div class="rounded-xl p-3 border text-sm ${r.ok ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'}">
+          <div class="font-bold text-[#0c2340]">${r.ok ? '✅' : '❌'} ${r.q.prompt} ${r.q.formula ? `(${r.q.formula})` : ''}</div>
+          <div class="text-xs text-slate-600 mt-0.5">Твой ответ: <b>${r.userAns}</b> · Правильно: <b>${r.q.answer}</b></div>
+        </div>
+      `).join('');
+
+      showView('viewResults');
+    }
+
+    // ==================== SCRATCHPAD ====================
+    let scratchMode = 'pen';
+    let isDrawing = false;
+    function initScratchpad() {
+      const canvas = document.getElementById('scratchCanvas');
+      const ctx = canvas.getContext('2d');
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        const img = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        try { ctx.putImageData(img, 0, 0); } catch (e) {}
+      }
+      window.addEventListener('resize', resize);
+      document.getElementById('btnToggleScratch').addEventListener('click', () => {
+        const wrap = document.getElementById('scratchWrapper');
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) setTimeout(resize, 30);
+      });
+      document.getElementById('btnScratchHide').addEventListener('click', () => document.getElementById('scratchWrapper').classList.add('hidden'));
+      document.getElementById('btnScratchClear').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+      document.getElementById('btnScratchPen').addEventListener('click', (e) => {
+        scratchMode = 'pen';
+        e.target.classList.add('active');
+        document.getElementById('btnScratchErase').classList.remove('active');
+      });
+      document.getElementById('btnScratchErase').addEventListener('click', (e) => {
+        scratchMode = 'erase';
+        e.target.classList.add('active');
+        document.getElementById('btnScratchPen').classList.remove('active');
+      });
+
+      function pos(ev) {
+        const r = canvas.getBoundingClientRect();
+        const t = ev.touches ? ev.touches[0] : ev;
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      }
+      function start(ev) { isDrawing = true; const p = pos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); ev.preventDefault(); }
+      function move(ev) {
+        if (!isDrawing) return;
+        const p = pos(ev);
+        ctx.lineCap = 'round';
+        if (scratchMode === 'erase') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 18;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = '#0c2340';
+          ctx.lineWidth = 2.5;
+        }
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        ev.preventDefault();
+      }
+      function end() { isDrawing = false; ctx.beginPath(); }
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    // ==================== DIAGNOSTICS (ВПР / МЦКО) ====================
+    let diagFilter = 'all';
+    function renderDiag() {
+      const p = getProfile();
+      const solvedCount = p ? p.diagSolvedIds.length : 0;
+      document.getElementById('diagSolvedCount').textContent = `${solvedCount} / ${DIAG_TASKS.length}`;
+
+      const filters = [
+        { id: 'all', label: `Все (${DIAG_TASKS.length})` },
+        { id: 'expr', label: 'Выражения и степени (4)' },
+        { id: 'eq', label: 'Уравнения и системы (4)' },
+        { id: 'func', label: 'Функции и графики (4)' }
+      ];
+      const fWrap = document.getElementById('diagFilters');
+      fWrap.innerHTML = filters.map(f => `<button type="button" data-f="${f.id}" class="pill-btn ${diagFilter === f.id ? 'active' : ''}">${f.label}</button>`).join('');
+      fWrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { diagFilter = b.dataset.f; renderDiag(); }));
+
+      const list = DIAG_TASKS.filter(d => diagFilter === 'all' || d.cat === diagFilter);
+      const wrap = document.getElementById('diagList');
+      wrap.innerHTML = list.map(d => {
+        const solved = p && p.diagSolvedIds.includes(d.id);
+        return `
+          <div class="glass-card rounded-2xl p-4 space-y-2.5 ${solved ? 'border-emerald-300 bg-emerald-50/40' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${d.label}</span>
+              ${solved ? '<span class="text-xs font-bold text-emerald-700">✓ Решено</span>' : ''}
+            </div>
+            <div class="text-sm font-bold text-[#0c2340]">${d.prompt}</div>
+            <div class="flex gap-2">
+              <input data-id="${d.id}" type="text" placeholder="Ответ..." class="diag-inp flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <button data-id="${d.id}" type="button" class="diag-check px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Проверить</button>
+            </div>
+            <div class="flex gap-2">
+              <button data-hint="${d.hint.replace(/"/g, '&quot;')}" type="button" class="diag-hint pill-btn !py-1 !px-2.5 !text-xs">💡 Подсказка</button>
+              <button data-sol="${d.solution.replace(/"/g, '&quot;')}" type="button" class="diag-sol pill-btn !py-1 !px-2.5 !text-xs">📖 Разбор</button>
+            </div>
+            <div id="diagMsg_${d.id}" class="hidden text-xs font-semibold rounded-xl p-2"></div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.diag-check').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const d = DIAG_TASKS.find(x => x.id === id);
+          const inp = wrap.querySelector(`.diag-inp[data-id="${id}"]`);
+          const msg = document.getElementById(`diagMsg_${id}`);
+          if (!inp.value.trim()) return showToast('Введи ответ');
+          msg.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
+          if (normAns(inp.value) === normAns(d.answer)) {
+            playTone(660, 0.14);
+            if (p && !p.diagSolvedIds.includes(id)) {
+              p.diagSolvedIds.push(id);
+              p.xp += 20; p.coins += 15; p.answered += 1; p.correct += 1;
+              touchDailyStreak(p);
+              saveState(); updateHeader();
+            }
+            msg.classList.add('bg-emerald-50', 'text-emerald-800');
+            msg.textContent = `✅ Верно! ${d.solution} (+20 XP, +15 🪙 за новое решение)`;
+            renderDiag();
+          } else {
+            playTone(210, 0.2, 'sawtooth');
+            msg.classList.add('bg-rose-50', 'text-rose-800');
+            msg.textContent = `❌ Неверно. Подсказка: ${d.hint}`;
+          }
+        });
+      });
+      wrap.querySelectorAll('.diag-hint').forEach(b => b.addEventListener('click', () => showToast('💡 ' + b.dataset.hint)));
+      wrap.querySelectorAll('.diag-sol').forEach(b => b.addEventListener('click', () => showToast('📖 ' + b.dataset.sol)));
+    }
+
+    // ==================== EDUCATION (ТЕОРИЯ -> ПРАКТИКА) ====================
+    let eduModuleId = EDU_MODULES[0].id;
+    let eduTab = 'theory';
+    function renderEdu() {
+      const p = getProfile();
+      const solved = p ? p.eduSolvedIds.length : 0;
+      document.getElementById('eduSolvedCount').textContent = `${solved} / 12`;
+
+      const cards = document.getElementById('eduTopicCards');
+      cards.innerHTML = EDU_MODULES.map(m => {
+        const done = p ? m.practice.filter(x => p.eduSolvedIds.includes(x.id)).length : 0;
+        const active = m.id === eduModuleId;
+        return `
+          <button type="button" data-id="${m.id}" class="edu-mod-card glass-card rounded-2xl p-4 text-left cursor-pointer ${active ? '!border-teal-500 ring-2 ring-teal-200' : ''}">
+            <div class="font-extrabold text-sm text-[#0c2340]">${m.title}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${m.subtitle}</div>
+            <div class="text-xs font-bold text-teal-700 mt-2">Практика: ${done} / 3</div>
+          </button>
+        `;
+      }).join('');
+      cards.querySelectorAll('.edu-mod-card').forEach(b => b.addEventListener('click', () => { eduModuleId = b.dataset.id; renderEdu(); }));
+
+      const mod = EDU_MODULES.find(m => m.id === eduModuleId);
+      document.getElementById('eduActiveTitle').textContent = mod.title;
+      document.getElementById('btnEduTabTheory').classList.toggle('active', eduTab === 'theory');
+      document.getElementById('btnEduTabPractice').classList.toggle('active', eduTab === 'practice');
+      document.getElementById('eduTheoryPanel').classList.toggle('hidden', eduTab !== 'theory');
+      document.getElementById('eduPracticePanel').classList.toggle('hidden', eduTab !== 'practice');
+
+      document.getElementById('eduTheoryPanel').innerHTML = mod.theory.map(r => `
+        <div class="bg-teal-50/60 border border-teal-200 rounded-2xl p-4 flex gap-3">
+          <div class="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold flex items-center justify-center shrink-0">${r.n}</div>
+          <div>
+            <div class="font-extrabold text-sm text-[#0c2340]">${r.t}</div>
+            <div class="text-sm text-slate-700 mt-0.5">${r.b}</div>
+          </div>
+        </div>
+      `).join('') + `<button id="btnEduGoPractice" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-teal-600 text-white hover:bg-teal-500 cursor-pointer" type="button">Перейти к практике →</button>`;
+      document.getElementById('btnEduGoPractice').addEventListener('click', () => { eduTab = 'practice'; renderEdu(); });
+
+      const pr = document.getElementById('eduPracticePanel');
+      pr.innerHTML = mod.practice.map(item => {
+        const done = p && p.eduSolvedIds.includes(item.id);
+        return `
+          <div class="bg-white/90 border border-slate-200 rounded-2xl p-4 space-y-2 ${done ? 'border-emerald-300 bg-emerald-50/40' : ''}">
+            <div class="flex justify-between items-center">
+              <div class="font-bold text-sm text-[#0c2340]">${item.prompt}</div>
+              ${done ? '<span class="text-xs font-bold text-emerald-700">✓ Решено</span>' : ''}
+            </div>
+            <div class="flex gap-2">
+              <input data-id="${item.id}" type="text" placeholder="Ответ..." class="edu-inp flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold" />
+              <button data-id="${item.id}" type="button" class="edu-check px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-500 cursor-pointer">Проверить</button>
+              <button data-hint="${item.hint}" type="button" class="edu-hint pill-btn !py-1 !px-2.5">💡</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      pr.querySelectorAll('.edu-hint').forEach(b => b.addEventListener('click', () => showToast('💡 ' + b.dataset.hint)));
+      pr.querySelectorAll('.edu-check').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const item = mod.practice.find(x => x.id === id);
+          const inp = pr.querySelector(`.edu-inp[data-id="${id}"]`);
+          if (normAns(inp.value) === normAns(item.answer)) {
+            playTone(660, 0.14);
+            if (p && !p.eduSolvedIds.includes(id)) {
+              p.eduSolvedIds.push(id); p.xp += 15; p.coins += 10; p.answered += 1; p.correct += 1;
+              touchDailyStreak(p); saveState(); updateHeader();
+            }
+            showToast('✅ Верно! +15 XP · +10 🪙');
+            renderEdu();
+          } else {
+            playTone(210, 0.2, 'sawtooth');
+            showToast('❌ Попробуй ещё раз. Подсказка: ' + item.hint);
+          }
+        });
+      });
+    }
+
+    // ==================== DUEL (LOCAL 1v1) ====================
+    let duelState = null;
+    function setupDuelView() {
+      const p = getProfile();
+      document.getElementById('duelP1Name').value = p ? p.name : 'Игрок 1';
+      document.getElementById('duelP2Select').innerHTML = STUDENTS_LIST
+        .filter(n => !p || n !== p.name)
+        .map(n => `<option value="${n}">${n}</option>`).join('');
+      document.getElementById('duelTopicSelect').innerHTML = `<option value="all">Микс (все темы)</option>` +
+        TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      document.getElementById('duelRoomCode').textContent = 'ALG7-' + Math.floor(100 + Math.random() * 899);
+      document.getElementById('duelSetup').classList.remove('hidden');
+      document.getElementById('duelPlay').classList.add('hidden');
+      document.getElementById('duelFinish').classList.add('hidden');
+    }
+
+    function startDuel() {
+      const p1 = getProfile();
+      if (!p1) return requireStudent();
+      const p2Name = document.getElementById('duelP2Select').value;
+      const topic = document.getElementById('duelTopicSelect').value;
+      const pool = topic === 'all' ? getAllTasks() : getAllTasks().filter(x => x.topic === topic);
+      const tasks = shuffle(pool).slice(0, 5);
+      duelState = { p1Name: p1.name, p2Name, tasks, qIdx: 0, turn: 1, s1: 0, s2: 0 };
+      document.getElementById('duelSetup').classList.add('hidden');
+      document.getElementById('duelPlay').classList.remove('hidden');
+      document.getElementById('duelFinish').classList.add('hidden');
+      renderDuelTurn();
+    }
+
+    function renderDuelTurn() {
+      const q = duelState.tasks[duelState.qIdx];
+      document.getElementById('duelScoreP1Name').textContent = duelState.p1Name.split(' ').slice(0, 2).join(' ');
+      document.getElementById('duelScoreP2Name').textContent = duelState.p2Name.split(' ').slice(0, 2).join(' ');
+      document.getElementById('duelScoreP1').textContent = `${duelState.s1} / 5`;
+      document.getElementById('duelScoreP2').textContent = `${duelState.s2} / 5`;
+      document.getElementById('duelTurnLabel').textContent = duelState.turn === 1 ? `Ходит: ${duelState.p1Name.split(' ')[0]}` : `Ходит: ${duelState.p2Name.split(' ')[0]}`;
+      document.getElementById('duelTurnLabel').className = duelState.turn === 1
+        ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800'
+        : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+      document.getElementById('duelQNum').textContent = `Задача ${duelState.qIdx + 1} / 5`;
+      document.getElementById('duelQPrompt').textContent = q.prompt;
+      const fEl = document.getElementById('duelQFormula');
+      if (q.formula) { fEl.textContent = q.formula; fEl.classList.remove('hidden'); } else { fEl.classList.add('hidden'); }
+      const inp = document.getElementById('duelAnswerInput');
+      inp.value = '';
+      inp.focus();
+    }
+
+    function submitDuelAnswer() {
+      const inp = document.getElementById('duelAnswerInput');
+      if (!inp.value.trim()) return showToast('Введи ответ!');
+      const q = duelState.tasks[duelState.qIdx];
+      const ok = normAns(inp.value) === normAns(q.answer);
+      if (duelState.turn === 1) {
+        if (ok) duelState.s1 += 1;
+        duelState.turn = 2;
+        showToast('Ответ принят! Передай устройство Игроку 2');
+        renderDuelTurn();
+      } else {
+        if (ok) duelState.s2 += 1;
+        duelState.turn = 1;
+        duelState.qIdx += 1;
+        if (duelState.qIdx >= duelState.tasks.length) {
+          document.getElementById('duelPlay').classList.add('hidden');
+          document.getElementById('duelFinish').classList.remove('hidden');
+          let title = 'Ничья! 🤝';
+          if (duelState.s1 > duelState.s2) {
+            title = `Победил(а) ${duelState.p1Name.split(' ').slice(0, 2).join(' ')}!`;
+            const wp = state.profiles[duelState.p1Name]; wp.xp += 60; wp.coins += 50;
+          } else if (duelState.s2 > duelState.s1) {
+            title = `Победил(а) ${duelState.p2Name.split(' ').slice(0, 2).join(' ')}!`;
+            const wp = state.profiles[duelState.p2Name]; wp.xp += 60; wp.coins += 50;
+          }
+          saveState(); updateHeader();
+          document.getElementById('duelWinnerTitle').textContent = title;
+          document.getElementById('duelFinalScore').textContent = `Счёт: ${duelState.s1} : ${duelState.s2}`;
+          playTone(720, 0.25);
+        } else {
+          showToast('Раунд завершён! Следующая задача для Игрока 1');
+          renderDuelTurn();
+        }
+      }
+    }
+
+    // ==================== LEADERBOARD ====================
+    function renderLeaderboard() {
+      const profiles = STUDENTS_LIST.map(n => state.profiles[n]);
+      const active = profiles.filter(p => p.answered > 0).length;
+      const totalAns = profiles.reduce((s, p) => s + p.answered, 0);
+      const totalCor = profiles.reduce((s, p) => s + p.correct, 0);
+      document.getElementById('kpiTotalStudents').textContent = STUDENTS_LIST.length;
+      document.getElementById('kpiActiveStudents').textContent = active;
+      document.getElementById('kpiTotalAnswers').textContent = totalAns;
+      document.getElementById('kpiAvgAccuracy').textContent = totalAns > 0 ? Math.round((totalCor / totalAns) * 100) + '%' : '—';
+
+      const byXp = [...profiles].sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name, 'ru'));
+      const medals = ['🥇 1 место', '🥈 2 место', '🥉 3 место'];
+      const bgP = ['from-amber-100 to-yellow-50 border-amber-300', 'from-slate-100 to-white border-slate-300', 'from-orange-100 to-amber-50 border-orange-300'];
+      document.getElementById('podiumGrid').innerHTML = [0, 1, 2].map(i => {
+        const p = byXp[i];
+        return `
+          <div class="rounded-2xl p-4 border bg-gradient-to-br ${bgP[i]} flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-extrabold text-white shrink-0" style="background:${p.color}">${p.sticker || getInitials(p.name)}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-600">${medals[i]}</div>
+              <div class="font-bold text-sm text-[#0c2340] truncate">${p.name}</div>
+              <div class="text-xs font-extrabold text-indigo-700">${p.xp} XP · ${p.masteredIds.length} задач</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sorted = [...profiles];
+      if (state.sortBy === 'xp') sorted.sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name, 'ru'));
+      if (state.sortBy === 'solved') sorted.sort((a, b) => b.masteredIds.length - a.masteredIds.length || b.xp - a.xp);
+      if (state.sortBy === 'acc') sorted.sort((a, b) => {
+        const aa = a.answered ? a.correct / a.answered : -1;
+        const ba = b.answered ? b.correct / b.answered : -1;
+        return ba - aa || b.xp - a.xp;
+      });
+      if (state.sortBy === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === state.sortBy));
+
+      document.getElementById('leaderboardBody').innerHTML = sorted.map((p, idx) => {
+        const li = getLevelInfo(p.xp);
+        const acc = p.answered > 0 ? Math.round((p.correct / p.answered) * 100) + '%' : '—';
+        return `
+          <tr class="border-b border-slate-100 hover:bg-white/60">
+            <td class="py-2.5 pr-2 font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-2.5 pr-2">
+              <div class="font-bold text-[#0c2340]">${p.name}</div>
+              ${p.equippedTitle ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${p.equippedTitle}</span>` : ''}
+            </td>
+            <td class="py-2.5 pr-2 text-xs font-bold text-slate-600">Ур. ${li.lvl}</td>
+            <td class="py-2.5 pr-2 font-extrabold text-indigo-700">${p.xp}</td>
+            <td class="py-2.5 pr-2 font-bold text-emerald-700">${p.masteredIds.length}</td>
+            <td class="py-2.5 pr-2 font-semibold">${acc}</td>
+            <td class="py-2.5 font-semibold text-amber-600">🔥 ${p.bestStreak}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== TEACHER PANEL ====================
+    let activeTeacherTab = 'builder';
+    function renderTeacherPanel() {
+      document.querySelectorAll('.t-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTeacherTab));
+      document.getElementById('tTabBuilder').classList.toggle('hidden', activeTeacherTab !== 'builder');
+      document.getElementById('tTabPins').classList.toggle('hidden', activeTeacherTab !== 'pins');
+      document.getElementById('tTabHw').classList.toggle('hidden', activeTeacherTab !== 'hw');
+      document.getElementById('tTabTopics').classList.toggle('hidden', activeTeacherTab !== 'topics');
+
+      document.getElementById('tcTopic').innerHTML = TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+
+      // Custom tasks list
+      const cl = document.getElementById('tcCustomList');
+      cl.innerHTML = (state.customTasks || []).length
+        ? state.customTasks.map(t => `
+          <div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2 text-sm">
+            <div><b>${t.prompt}</b> ${t.formula ? `(${t.formula})` : ''} → <span class="text-emerald-700 font-bold">${t.answer}</span></div>
+            <button type="button" data-del="${t.id}" class="tc-del text-xs font-bold text-rose-600 hover:underline cursor-pointer">Удалить</button>
+          </div>
+        `).join('')
+        : '<div class="text-xs text-slate-500">Пользовательских задач пока нет.</div>';
+      cl.querySelectorAll('.tc-del').forEach(b => b.addEventListener('click', () => {
+        state.customTasks = state.customTasks.filter(x => x.id !== b.dataset.del);
+        saveState(); renderTeacherPanel();
+      }));
+
+      // PINs list
+      const pl = document.getElementById('tPinsList');
+      pl.innerHTML = STUDENTS_LIST.map(n => {
+        const p = state.profiles[n];
+        return `
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold truncate">${n}</span>
+            ${p.pin ? `<button type="button" data-unpin="${n}" class="t-unpin px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold cursor-pointer shrink-0">Сброс ПИН</button>` : '<span class="text-slate-400 shrink-0">без ПИН</span>'}
+          </div>
+        `;
+      }).join('');
+      pl.querySelectorAll('.t-unpin').forEach(b => b.addEventListener('click', () => {
+        state.profiles[b.dataset.unpin].pin = '';
+        saveState(); renderTeacherPanel(); showToast('ПИН-код сброшен');
+      }));
+
+      // Homework selection
+      const hl = document.getElementById('tHwList');
+      hl.innerHTML = getAllTasks().map(t => {
+        const checked = (state.homeworkIds || []).includes(t.id) ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-2 bg-white rounded-xl p-2.5 border border-slate-200 text-xs cursor-pointer">
+            <input type="checkbox" class="hw-chk mt-0.5 accent-emerald-600" value="${t.id}" ${checked} />
+            <span><b>${t.prompt}</b> ${t.formula || ''}</span>
+          </label>
+        `;
+      }).join('');
+
+      // Topic stats
+      document.getElementById('tTopicsStats').innerHTML = TOPICS.map(t => {
+        let a = 0, c = 0;
+        STUDENTS_LIST.forEach(n => {
+          const st = state.profiles[n].topicStats[t.id];
+          if (st) { a += st.a; c += st.c; }
+        });
+        const pct = a > 0 ? Math.round((c / a) * 100) : 0;
+        return `
+          <div class="bg-white rounded-xl p-3 border border-slate-200">
+            <div class="flex justify-between text-sm font-bold">
+              <span>${t.icon} ${t.name}</span>
+              <span>${a > 0 ? `${pct}% (${c}/${a})` : 'Нет ответов'}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+              <div class="h-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-400' : 'bg-rose-500'} rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODALS: FORMULAS, SHOP, WHEEL, PIN, CODE, ROULETTE ====================
+    let formulaFilter = 'all';
+    function renderFormulasModal() {
+      const tabs = [
+        { id: 'all', label: 'Все темы' },
+        { id: 'expr', label: 'Выражения' },
+        { id: 'linear', label: 'Уравнения' },
+        { id: 'powers', label: 'Степени' },
+        { id: 'fsu', label: 'ФСУ' },
+        { id: 'func', label: 'Функции' },
+        { id: 'olymp', label: '🧠 Олимпиада' }
+      ];
+      const ft = document.getElementById('formulasTabs');
+      ft.innerHTML = tabs.map(t => `<button type="button" data-f="${t.id}" class="pill-btn ${formulaFilter === t.id ? 'active' : ''}">${t.label}</button>`).join('');
+      ft.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { formulaFilter = b.dataset.f; renderFormulasModal(); }));
+
+      const fg = document.getElementById('formulasGrid');
+      const items = FORMULAS_DATA.filter(x => formulaFilter === 'all' || x.cat === formulaFilter);
+      fg.innerHTML = items.map(x => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${x.badge}</span>
+            <h4 class="font-extrabold text-[#0c2340]">${x.title}</h4>
+            <ul class="text-xs text-slate-700 list-disc pl-4 space-y-1">${x.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+            <div class="text-xs bg-white border border-slate-200 rounded-lg p-2 font-mono text-sky-900"><b>Пример:</b> ${x.example}</div>
+          </div>
+          <button type="button" data-train="${x.topic}" class="fm-train mt-2 w-full py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Потренировать тему →</button>
+        </div>
+      `).join('');
+      fg.querySelectorAll('.fm-train').forEach(b => b.addEventListener('click', () => {
+        closeModal('formulasModal');
+        startQuiz('topic', b.dataset.train);
+      }));
+    }
+
+    let shopTab = 'Рамки';
+    function renderShop() {
+      const p = getProfile();
+      if (!p) return;
+      document.getElementById('shopCoins').textContent = p.coins;
+      const tabs = ['Рамки', 'Титулы', 'Темы', 'Бусты ⚡'];
+      const st = document.getElementById('shopTabs');
+      st.innerHTML = tabs.map(t => `<button type="button" data-t="${t}" class="pill-btn ${shopTab === t ? 'active' : ''}">${t}</button>`).join('');
+      st.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { shopTab = b.dataset.t; renderShop(); }));
+
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = SHOP_ITEMS.filter(i => i.tab === shopTab).map(item => {
+        const owned = item.type === 'boost' ? p.boostX2 : p.owned.includes(item.id);
+        const equipped = (item.type === 'ring' && p.equippedRing === item.val) ||
+                         (item.type === 'title' && p.equippedTitle === item.val) ||
+                         (item.type === 'theme' && p.equippedTheme === item.val);
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div>
+              <div class="font-extrabold text-sm text-[#0c2340]">${item.name}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${item.desc}</div>
+            </div>
+            <button type="button" data-buy="${item.id}" class="shop-buy w-full py-2 rounded-xl text-xs font-bold cursor-pointer ${equipped ? 'bg-emerald-100 text-emerald-800' : owned ? 'bg-slate-200 text-slate-800' : 'bg-amber-400 text-[#0c2340] hover:bg-amber-300'}">
+              ${equipped ? '✓ Надето' : owned ? 'Надеть' : `Купить за ${item.price} 🪙`}
+            </button>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('.shop-buy').forEach(b => b.addEventListener('click', () => {
+        const item = SHOP_ITEMS.find(x => x.id === b.dataset.buy);
+        if (item.type === 'boost') {
+          if (p.boostX2) return showToast('Буст уже активен!');
+          if (p.coins < item.price) return showToast('Недостаточно монет!');
+          p.coins -= item.price; p.boostX2 = true;
+          showToast('⚡ Буст ×2 XP активирован на следующую тренировку!');
+        } else {
+          if (!p.owned.includes(item.id)) {
+            if (p.coins < item.price) return showToast('Недостаточно монет!');
+            p.coins -= item.price; p.owned.push(item.id);
+          }
+          if (item.type === 'ring') p.equippedRing = item.val;
+          if (item.type === 'title') p.equippedTitle = item.val;
+          if (item.type === 'theme') p.equippedTheme = item.val;
+          showToast(`Готово: ${item.name}`);
+        }
+        playTone(700, 0.14);
+        saveState(); renderShop(); renderHome();
+      }));
+    }
+
+    // Wheel of fortune
+    const WHEEL_PRIZES = [
+      { label: '+10 XP', xp: 10, coins: 0, col: '#818cf8' },
+      { label: '+20 🪙', xp: 0, coins: 20, col: '#fbbf24' },
+      { label: '+25 XP', xp: 25, coins: 0, col: '#34d399' },
+      { label: '+30 🪙', xp: 0, coins: 30, col: '#f472b6' },
+      { label: '+50 XP', xp: 50, coins: 0, col: '#38bdf8' },
+      { label: '+15 🪙', xp: 0, coins: 15, col: '#a78bfa' }
+    ];
+    let wheelAngle = 0;
+    function drawWheel(angle) {
+      const c = document.getElementById('wheelCanvas');
+      const ctx = c.getContext('2d');
+      const r = c.width / 2;
+      const step = (2 * Math.PI) / WHEEL_PRIZES.length;
+      ctx.clearRect(0, 0, c.width, c.height);
+      WHEEL_PRIZES.forEach((p, i) => {
+        const a0 = angle + i * step;
+        ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, r - 4, a0, a0 + step); ctx.closePath();
+        ctx.fillStyle = p.col; ctx.fill();
+        ctx.save(); ctx.translate(r, r); ctx.rotate(a0 + step / 2);
+        ctx.fillStyle = '#0c2340'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText(p.label, r - 18, 5);
+        ctx.restore();
+      });
+    }
+
+    function spinWheel() {
+      const p = getProfile();
+      if (!p) return;
+      const today = getTodayStr();
+      if (p.lastWheelDay === today) return showToast('Ты уже крутил колесо сегодня. Возвращайся завтра!');
+      p.lastWheelDay = today;
+      const idx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+      const step = (2 * Math.PI) / WHEEL_PRIZES.length;
+      const target = wheelAngle + Math.PI * 8 + (3 * Math.PI / 2 - (idx + 0.5) * step - wheelAngle) % (2 * Math.PI) + 2 * Math.PI;
+      const start = wheelAngle;
+      const t0 = performance.now();
+      document.getElementById('btnSpinWheel').disabled = true;
+      function anim(now) {
+        const t = Math.min(1, (now - t0) / 2200);
+        const ease = 1 - Math.pow(1 - t, 3);
+        wheelAngle = start + (target - start) * ease;
+        drawWheel(wheelAngle);
+        if (t < 1) return requestAnimationFrame(anim);
+        const prize = WHEEL_PRIZES[idx];
+        p.xp += prize.xp; p.coins += prize.coins;
+        saveState(); updateHeader(); renderHome();
+        document.getElementById('wheelResultText').textContent = `Выпало: ${prize.label}! 🎉`;
+        document.getElementById('btnSpinWheel').disabled = false;
+        playTone(760, 0.2);
+      }
+      requestAnimationFrame(anim);
+    }
+
+    // Mini-games
+    let mgTimerInt = null;
+    function stopMgTimer() { if (mgTimerInt) { clearInterval(mgTimerInt); mgTimerInt = null; } }
+
+    function startTFGame() {
+      if (!requireStudent()) return;
+      const p = getProfile();
+      let time = 60, score = 0;
+      const body = document.getElementById('mgBody');
+      document.getElementById('mgTitle').textContent = '⚡ Правда или ложь';
+      document.getElementById('mgTimerBadge').textContent = `${time} с`;
+      openModal('miniGameModal');
+
+      function nextQ() {
+        const item = TF_QUESTIONS[Math.floor(Math.random() * TF_QUESTIONS.length)];
+        body.innerHTML = `
+          <div class="text-sm font-bold text-indigo-700">Верных ответов: ${score}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-base font-bold text-[#0c2340]">${item.q}</div>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="tfYes" class="py-3 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer" type="button">Правда ✓</button>
+            <button id="tfNo" class="py-3 rounded-xl font-bold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer" type="button">Ложь ✕</button>
+          </div>
+        `;
+        const handle = (val) => {
+          if (val === item.ok) { score += 1; p.xp += 5; p.coins += 3; playTone(660, 0.1); } else { playTone(210, 0.16, 'sawtooth'); }
+          saveState(); updateHeader(); nextQ();
+        };
+        document.getElementById('tfYes').addEventListener('click', () => handle(true));
+        document.getElementById('tfNo').addEventListener('click', () => handle(false));
+      }
+      nextQ();
+      stopMgTimer();
+      mgTimerInt = setInterval(() => {
+        time -= 1;
+        document.getElementById('mgTimerBadge').textContent = `${time} с`;
+        if (time <= 0) {
+          stopMgTimer();
+          body.innerHTML = `<div class="text-center py-4 space-y-2"><div class="text-4xl">🏁</div><div class="font-extrabold text-xl">Счёт: ${score}</div><div class="text-sm text-slate-600">Начислено +${score * 5} XP и +${score * 3} 🪙!</div></div>`;
+        }
+      }, 1000);
+    }
+
+    function startMemGame() {
+      if (!requireStudent()) return;
+      const p = getProfile();
+      document.getElementById('mgTitle').textContent = '🧩 Найди пару';
+      document.getElementById('mgTimerBadge').textContent = '6 пар';
+      openModal('miniGameModal');
+
+      const deck = [];
+      MEM_PAIRS.forEach((pair, i) => {
+        deck.push({ pid: i, text: pair[0], matched: false, open: false });
+        deck.push({ pid: i, text: pair[1], matched: false, open: false });
+      });
+      const cards = shuffle(deck);
+      let first = null, lock = false, matchedPairs = 0;
+
+      function draw() {
+        const body = document.getElementById('mgBody');
+        body.innerHTML = `<div class="grid grid-cols-3 gap-2">${cards.map((c, idx) => `
+          <div data-idx="${idx}" class="mem-card"><div class="mem-inner text-xs ${c.matched ? 'bg-emerald-100 border-2 border-emerald-400 text-emerald-900' : c.open ? 'bg-indigo-100 border-2 border-indigo-400 text-indigo-900' : 'bg-[#0c2340] text-white'}">
+            ${c.open || c.matched ? c.text : '?'}
+          </div></div>
+        `).join('')}</div>`;
+        body.querySelectorAll('.mem-card').forEach(el => {
+          el.addEventListener('click', () => {
+            if (lock) return;
+            const i = Number(el.dataset.idx);
+            const c = cards[i];
+            if (c.open || c.matched) return;
+            c.open = true;
+            if (first === null) { first = i; draw(); return; }
+            const fCard = cards[first];
+            if (fCard.pid === c.pid) {
+              fCard.matched = true; c.matched = true; first = null; matchedPairs += 1;
+              playTone(680, 0.12);
+              document.getElementById('mgTimerBadge').textContent = `${matchedPairs} / 6`;
+              draw();
+              if (matchedPairs === 6) {
+                p.xp += 40; p.coins += 30; saveState(); updateHeader();
+                showToast('🎉 Все пары найдены! +40 XP и +30 🪙');
+              }
+            } else {
+              lock = true; playTone(230, 0.14, 'sawtooth'); draw();
+              setTimeout(() => { fCard.open = false; c.open = false; first = null; lock = false; draw(); }, 650);
+            }
+          });
+        });
+      }
+      draw();
+    }
+
+    function startSprintGame() {
+      if (!requireStudent()) return;
+      const p = getProfile();
+      let time = 20, score = 0;
+      const body = document.getElementById('mgBody');
+      document.getElementById('mgTitle').textContent = '🔢 Устный спринт';
+      document.getElementById('mgTimerBadge').textContent = `${time} с`;
+      openModal('miniGameModal');
+
+      function nextQ() {
+        const a = Math.floor(Math.random() * 15) + 2;
+        const b = Math.floor(Math.random() * 12) + 2;
+        const op = Math.random() > 0.5 ? '+' : '·';
+        const ans = op === '+' ? a + b : a * b;
+        body.innerHTML = `
+          <div class="text-sm font-bold text-emerald-700">Верно: ${score} · (+2 сек за ответ)</div>
+          <div class="formula-box">${a} ${op} ${b} = ?</div>
+          <div class="flex gap-2">
+            <input id="spInp" type="number" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-center text-lg" />
+            <button id="spOk" class="px-5 py-2.5 rounded-xl font-bold bg-emerald-600 text-white cursor-pointer" type="button">OK</button>
+          </div>
+        `;
+        const inp = document.getElementById('spInp');
+        inp.focus();
+        const check = () => {
+          if (Number(inp.value) === ans) { score += 1; time += 2; p.xp += 4; p.coins += 2; playTone(660, 0.1); saveState(); updateHeader(); }
+          else { playTone(210, 0.15, 'sawtooth'); }
+          document.getElementById('mgTimerBadge').textContent = `${time} с`;
+          nextQ();
+        };
+        document.getElementById('spOk').addEventListener('click', check);
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+      }
+      nextQ();
+      stopMgTimer();
+      mgTimerInt = setInterval(() => {
+        time -= 1;
+        document.getElementById('mgTimerBadge').textContent = `${time} с`;
+        if (time <= 0) {
+          stopMgTimer();
+          body.innerHTML = `<div class="text-center py-4 space-y-2"><div class="text-4xl">⏱</div><div class="font-extrabold text-xl">Итог: ${score}</div><div class="text-sm text-slate-600">Получено +${score * 4} XP и +${score * 2} 🪙</div></div>`;
+        }
+      }, 1000);
+    }
+
+    // PIN helper
+    let pinCallback = null;
+    function openPinDialog(title, sub, cb) {
+      document.getElementById('pinModalTitle').textContent = title;
+      document.getElementById('pinModalSub').textContent = sub;
+      document.getElementById('pinModalInput').value = '';
+      pinCallback = cb;
+      openModal('pinModal');
+      setTimeout(() => document.getElementById('pinModalInput').focus(), 50);
+    }
+
+    // Code copy/import
+    let codeMode = 'export';
+    function openCodeExport() {
+      const p = getProfile();
+      if (!p) return requireStudent();
+      codeMode = 'export';
+      document.getElementById('codeModalTitle').textContent = 'Код результата для учителя';
+      document.getElementById('codeModalDesc').textContent = 'Скопируй эту строку и отправь учителю — он вставит её в «Рейтинг» → «Вставить код ученика».';
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+      document.getElementById('codeModalTextarea').value = code;
+      document.getElementById('btnCodeAction').textContent = 'Копировать код';
+      openModal('codeModal');
+    }
+
+    function openCodeImport() {
+      codeMode = 'import';
+      document.getElementById('codeModalTitle').textContent = 'Вставить код ученика';
+      document.getElementById('codeModalDesc').textContent = 'Вставь код, который прислал ученик, чтобы обновить его прогресс в таблице класса.';
+      document.getElementById('codeModalTextarea').value = '';
+      document.getElementById('btnCodeAction').textContent = 'Загрузить прогресс';
+      openModal('codeModal');
+    }
+
+    // CSV/JSON Export
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // ==================== EVENT WIRING ====================
+    function wireEvents() {
+      // Close modals
+      document.querySelectorAll('.modal-close').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.getElementById('btnMgClose').addEventListener('click', () => { stopMgTimer(); closeModal('miniGameModal'); });
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        closeModal('confirmModal');
+        if (confirmCallback) confirmCallback();
+      });
+
+      // Header nav
+      document.getElementById('btnHeaderProfile').addEventListener('click', () => {
+        if (getProfile()) { renderHome(); showView('viewHome'); } else { renderStudentsGrid(); showView('viewStudents'); }
+      });
+      document.getElementById('navFormulas').addEventListener('click', () => { renderFormulasModal(); openModal('formulasModal'); });
+      document.getElementById('navDiag').addEventListener('click', () => { renderDiag(); showView('viewDiag'); });
+      document.getElementById('navEdu').addEventListener('click', () => { renderEdu(); showView('viewEdu'); });
+      document.getElementById('navDuel').addEventListener('click', () => {
+        if (!requireStudent()) return;
+        setupDuelView();
+        showView('viewDuel');
+      });
+      document.getElementById('navLeaderboard').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); });
+      document.getElementById('navTeacher').addEventListener('click', () => {
+        if (state.teacherUnlocked) { renderTeacherPanel(); showView('viewTeacher'); }
+        else {
+          openPinDialog('Вход для учителя', 'Введи ПИН-код учителя (по умолчанию: 2026)', (entered) => {
+            if (entered === state.teacherPin) {
+              state.teacherUnlocked = true; saveState();
+              renderTeacherPanel(); showView('viewTeacher');
+            } else showToast('Неверный ПИН учителя');
+          });
+        }
+      });
+      document.getElementById('btnSettings').addEventListener('click', () => {
+        document.getElementById('setHelper').checked = state.settings.helper;
+        document.getElementById('setSound').checked = state.settings.sound;
+        document.getElementById('setSteps').checked = state.settings.steps;
+        openModal('settingsModal');
+      });
+      ['setHelper', 'setSound', 'setSteps'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          state.settings.helper = document.getElementById('setHelper').checked;
+          state.settings.sound = document.getElementById('setSound').checked;
+          state.settings.steps = document.getElementById('setSteps').checked;
+          saveState(); applyTheme();
+        });
+      });
+
+      // Streak modal
+      document.getElementById('btnHeaderStreak').addEventListener('click', () => {
+        if (!requireStudent()) return;
+        const p = getProfile();
+        document.getElementById('streakCountBig').textContent = p.streak;
+        document.getElementById('streakFreezesCount').textContent = p.freezes;
+        openModal('streakModal');
+      });
+      document.getElementById('btnBuyFreeze').addEventListener('click', () => {
+        const p = getProfile();
+        if (p.xp < 100) return showToast('Нужно 100 XP для покупки заморозки');
+        p.xp -= 100; p.freezes += 1; saveState(); updateHeader();
+        document.getElementById('streakFreezesCount').textContent = p.freezes;
+        showToast('❄ Заморозка добавлена!');
+      });
+
+      // Helper widget
+      document.getElementById('helperFab').addEventListener('click', () => document.getElementById('helperPopover').classList.toggle('open'));
+      document.getElementById('btnHelperClose').addEventListener('click', () => document.getElementById('helperPopover').classList.remove('open'));
+      document.getElementById('btnHelperTip').addEventListener('click', () => {
+        document.getElementById('helperMsg').textContent = HELPER_TIPS[Math.floor(Math.random() * HELPER_TIPS.length)];
+      });
+      document.getElementById('btnHelperFormulas').addEventListener('click', () => {
+        document.getElementById('helperPopover').classList.remove('open');
+        renderFormulasModal(); openModal('formulasModal');
+      });
+
+      // Students view
+      document.getElementById('studentSearch').addEventListener('input', renderStudentsGrid);
+      document.getElementById('btnClearSearch').addEventListener('click', () => {
+        document.getElementById('studentSearch').value = '';
+        renderStudentsGrid();
+      });
+      document.getElementById('btnStudentsToRating').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); });
+
+      // Roulette
+      let rouletteWinner = '';
+      document.getElementById('btnWhoToBoard').addEventListener('click', () => {
+        document.getElementById('rouletteDisplay').textContent = 'Нажми «Запустить»';
+        document.getElementById('btnPickRouletteWinner').classList.add('hidden');
+        openModal('rouletteModal');
+      });
+      document.getElementById('btnRunRoulette').addEventListener('click', () => {
+        const disp = document.getElementById('rouletteDisplay');
+        document.getElementById('btnPickRouletteWinner').classList.add('hidden');
+        let ticks = 0;
+        const int = setInterval(() => {
+          const rnd = STUDENTS_LIST[Math.floor(Math.random() * STUDENTS_LIST.length)];
+          disp.textContent = rnd;
+          ticks += 1;
+          if (ticks >= 18) {
+            clearInterval(int);
+            rouletteWinner = rnd;
+            playTone(720, 0.22);
+            document.getElementById('btnPickRouletteWinner').classList.remove('hidden');
+          }
+        }, 70);
+      });
+      document.getElementById('btnPickRouletteWinner').addEventListener('click', () => {
+        closeModal('rouletteModal');
+        if (rouletteWinner) enterStudent(rouletteWinner);
+      });
+
+      // Home actions
+      document.getElementById('btnQuickMix').addEventListener('click', () => startQuiz('mix'));
+      document.getElementById('btnQuickBlitz').addEventListener('click', () => startQuiz('blitz'));
+      document.getElementById('btnQuickMistakes').addEventListener('click', () => startQuiz('mistakes'));
+      document.getElementById('btnStartDaily').addEventListener('click', () => startQuiz('daily'));
+      document.getElementById('btnStartExam').addEventListener('click', () => startQuiz('exam'));
+      document.getElementById('btnStartHw').addEventListener('click', () => startQuiz('hw'));
+      document.getElementById('btnHomeRating').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); });
+      document.getElementById('btnSuperprizeRating').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); });
+      document.getElementById('btnOpenShop').addEventListener('click', () => { renderShop(); openModal('shopModal'); });
+      document.getElementById('btnOpenWheel').addEventListener('click', () => {
+        document.getElementById('wheelResultText').textContent = '';
+        drawWheel(wheelAngle); openModal('wheelModal');
+      });
+      document.getElementById('btnSpinWheel').addEventListener('click', spinWheel);
+      document.getElementById('btnOpenMyCode').addEventListener('click', openCodeExport);
+      document.getElementById('btnCloseGap').addEventListener('click', () => {
+        const p = getProfile();
+        let weakest = TOPICS[0].id, minAcc = 2;
+        TOPICS.forEach(t => {
+          const st = p.topicStats[t.id];
+          const acc = st && st.a > 0 ? st.c / st.a : 0;
+          if (acc < minAcc) { minAcc = acc; weakest = t.id; }
+        });
+        startQuiz('topic', weakest);
+      });
+      document.getElementById('btnSwitchStudent').addEventListener('click', () => { renderStudentsGrid(); showView('viewStudents'); });
+      document.getElementById('btnGameTF').addEventListener('click', startTFGame);
+      document.getElementById('btnGameMem').addEventListener('click', startMemGame);
+      document.getElementById('btnGameSprint').addEventListener('click', startSprintGame);
+
+      document.getElementById('btnResetProfile').addEventListener('click', () => {
+        const p = getProfile();
+        askConfirm('Сбросить профиль?', `Весь прогресс ученика «${p.name}» будет обнулён.`, () => {
+          state.profiles[p.name] = makeEmptyProfile(p.name, p.idx);
+          saveState(); renderHome(); showToast('Профиль сброшен');
+        });
+      });
+
+      // Profile customization
+      document.getElementById('btnOpenProfile').addEventListener('click', () => {
+        const p = getProfile();
+        let selSticker = p.sticker;
+        let selColor = p.color;
+        document.getElementById('profilePinInput').value = p.pin || '';
+        const sp = document.getElementById('avatarStickerPicker');
+        sp.innerHTML = AVATAR_STICKERS.map(s => `<button type="button" data-s="${s}" class="w-9 h-9 rounded-lg border text-lg cursor-pointer ${s === selSticker ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200'}">${s || getInitials(p.name)}</button>`).join('');
+        sp.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          selSticker = b.dataset.s;
+          sp.querySelectorAll('button').forEach(x => x.className = `w-9 h-9 rounded-lg border text-lg cursor-pointer ${x.dataset.s === selSticker ? 'border-indigo-600 bg-indigo-50' : 'border-slate-200'}`);
+        }));
+        const cp = document.getElementById('avatarColorPicker');
+        cp.innerHTML = AVATAR_COLORS.map(c => `<button type="button" data-c="${c}" class="w-8 h-8 rounded-full cursor-pointer border-2 ${c === selColor ? 'border-[#0c2340] scale-110' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+        cp.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          selColor = b.dataset.c;
+          cp.querySelectorAll('button').forEach(x => x.className = `w-8 h-8 rounded-full cursor-pointer border-2 ${x.dataset.c === selColor ? 'border-[#0c2340] scale-110' : 'border-transparent'}`);
+        }));
+        document.getElementById('btnSaveProfile').onclick = () => {
+          p.sticker = selSticker; p.color = selColor;
+          p.pin = document.getElementById('profilePinInput').value.trim();
+          saveState(); closeModal('profileModal'); renderHome(); showToast('Профиль обновлён');
+        };
+        openModal('profileModal');
+      });
+
+      // PIN submit
+      document.getElementById('btnPinSubmit').addEventListener('click', () => {
+        const val = document.getElementById('pinModalInput').value.trim();
+        closeModal('pinModal');
+        if (pinCallback) pinCallback(val);
+      });
+      document.getElementById('pinModalInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnPinSubmit').click(); });
+
+      // Quiz buttons
+      document.getElementById('btnQuizBack').addEventListener('click', () => { renderHome(); showView('viewHome'); });
+      document.getElementById('btnQuizCheck').addEventListener('click', () => submitQuizAnswer());
+      document.getElementById('btnQuizNext').addEventListener('click', nextQuizQuestion);
+      document.getElementById('quizAnswerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          if (quizState && quizState.answeredCurrent) nextQuizQuestion();
+          else submitQuizAnswer();
+        }
+      });
+      document.querySelectorAll('.quick-char').forEach(b => b.addEventListener('click', () => {
+        const inp = document.getElementById('quizAnswerInput');
+        inp.value += b.dataset.ch;
+        inp.focus();
+      }));
+      document.getElementById('btnQuizHint').addEventListener('click', () => {
+        const q = quizState.tasks[quizState.idx];
+        const hb = document.getElementById('quizHintBox');
+        hb.textContent = '💡 ' + (q.hint || 'Внимательно проверь знаки и порядок действий.');
+        hb.classList.remove('hidden');
+      });
+      document.getElementById('btnQuizFormulas').addEventListener('click', () => { renderFormulasModal(); openModal('formulasModal'); });
+
+      // Results buttons
+      document.getElementById('btnResCopyCode').addEventListener('click', openCodeExport);
+      document.getElementById('btnResMistakes').addEventListener('click', () => startQuiz('mistakes'));
+      document.getElementById('btnResAgain').addEventListener('click', () => startQuiz(quizState.mode, quizState.param));
+      document.getElementById('btnResHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
+
+      // Diag & Edu back buttons
+      document.getElementById('btnDiagBack').addEventListener('click', () => { if (getProfile()) { renderHome(); showView('viewHome'); } else { renderStudentsGrid(); showView('viewStudents'); } });
+      document.getElementById('btnEduBack').addEventListener('click', () => { if (getProfile()) { renderHome(); showView('viewHome'); } else { renderStudentsGrid(); showView('viewStudents'); } });
+      document.getElementById('btnEduTabTheory').addEventListener('click', () => { eduTab = 'theory'; renderEdu(); });
+      document.getElementById('btnEduTabPractice').addEventListener('click', () => { eduTab = 'practice'; renderEdu(); });
+
+      // Duel
+      document.getElementById('btnDuelBack').addEventListener('click', () => { renderHome(); showView('viewHome'); });
+      document.getElementById('btnDuelStart').addEventListener('click', startDuel);
+      document.getElementById('btnDuelSubmit').addEventListener('click', submitDuelAnswer);
+      document.getElementById('duelAnswerInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitDuelAnswer(); });
+      document.getElementById('btnDuelRematch').addEventListener('click', setupDuelView);
+      document.getElementById('btnDuelHome').addEventListener('click', () => { renderHome(); showView('viewHome'); });
+
+      // Leaderboard
+      document.getElementById('btnRatingBack').addEventListener('click', () => { if (getProfile()) { renderHome(); showView('viewHome'); } else { renderStudentsGrid(); showView('viewStudents'); } });
+      document.getElementById('btnToTeacherFromRating').addEventListener('click', () => document.getElementById('navTeacher').click());
+      document.querySelectorAll('.sort-btn').forEach(b => b.addEventListener('click', () => { state.sortBy = b.dataset.sort; saveState(); renderLeaderboard(); }));
+      document.getElementById('btnPasteStudentCode').addEventListener('click', openCodeImport);
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const rows = [['ФИО', 'XP', 'Монеты', 'Освоено', 'Ответов', 'Верных', 'Точность %', 'Рекорд серии']];
+        STUDENTS_LIST.forEach(n => {
+          const p = state.profiles[n];
+          rows.push([n, p.xp, p.coins, p.masteredIds.length, p.answered, p.correct, p.answered ? Math.round((p.correct / p.answered) * 100) : 0, p.bestStreak]);
+        });
+        const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\n');
+        downloadFile(csv, 'algebra_7_rating.csv', 'text/csv;charset=utf-8');
+        showToast('CSV скачан');
+      });
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        downloadFile(JSON.stringify(state, null, 2), 'algebra_7_backup.json', 'application/json');
+        showToast('JSON-копия сохранена');
+      });
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.profiles) {
+              state = { ...createDefaultState(), ...parsed };
+              saveState(); renderLeaderboard(); updateHeader(); showToast('Копия успешно загружена!');
+            }
+          } catch (err) { showToast('Ошибка чтения JSON'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Code Modal action
+      document.getElementById('btnCodeAction').addEventListener('click', () => {
+        const ta = document.getElementById('codeModalTextarea');
+        if (codeMode === 'export') {
+          ta.select();
+          try { navigator.clipboard.writeText(ta.value); } catch (e) { try { document.execCommand('copy'); } catch (e2) {} }
+          showToast('Код скопирован в буфер!');
+        } else {
+          try {
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
+            if (parsed && parsed.name && state.profiles[parsed.name]) {
+              state.profiles[parsed.name] = { ...state.profiles[parsed.name], ...parsed };
+              saveState(); closeModal('codeModal'); renderLeaderboard(); updateHeader();
+              showToast(`Обновлён профиль: ${parsed.name}`);
+            } else showToast('Ученик не найден в списке 7 класса');
+          } catch (err) { showToast('Неверный формат кода'); }
+        }
+      });
+
+      // Teacher panel
+      document.getElementById('btnTeacherBack').addEventListener('click', () => { if (getProfile()) { renderHome(); showView('viewHome'); } else { renderStudentsGrid(); showView('viewStudents'); } });
+      document.getElementById('btnTeacherLogout').addEventListener('click', () => { state.teacherUnlocked = false; saveState(); renderStudentsGrid(); showView('viewStudents'); });
+      document.querySelectorAll('.t-tab').forEach(b => b.addEventListener('click', () => { activeTeacherTab = b.dataset.tab; renderTeacherPanel(); }));
+      document.getElementById('tcType').addEventListener('change', (e) => {
+        document.getElementById('tcChoicesRow').classList.toggle('hidden', e.target.value !== 'choice');
+      });
+      document.getElementById('btnTcAdd').addEventListener('click', () => {
+        const prompt = document.getElementById('tcPrompt').value.trim();
+        const answer = document.getElementById('tcAnswer').value.trim();
+        if (!prompt || !answer) return showToast('Заполни условие и правильный ответ!');
+        const isChoice = document.getElementById('tcType').value === 'choice';
+        const choices = isChoice ? ['tcOpt1', 'tcOpt2', 'tcOpt3', 'tcOpt4'].map(id => document.getElementById(id).value.trim()).filter(Boolean) : null;
+        state.customTasks.push({
+          id: 'c_' + Date.now(),
+          topic: document.getElementById('tcTopic').value,
+          prompt,
+          formula: document.getElementById('tcFormula').value.trim(),
+          answer,
+          choices,
+          hint: document.getElementById('tcHint').value.trim(),
+          solution: document.getElementById('tcSolution').value.trim()
+        });
+        saveState();
+        ['tcPrompt', 'tcFormula', 'tcAnswer', 'tcHint', 'tcSolution', 'tcOpt1', 'tcOpt2', 'tcOpt3', 'tcOpt4'].forEach(id => document.getElementById(id).value = '');
+        renderTeacherPanel();
+        showToast('Задача добавлена!');
+      });
+      document.getElementById('btnResetClassAll').addEventListener('click', () => {
+        askConfirm('Сбросить весь класс?', 'Обнулится прогресс всех 32 учеников.', () => {
+          STUDENTS_LIST.forEach((n, i) => { state.profiles[n] = makeEmptyProfile(n, i); });
+          saveState(); renderTeacherPanel(); updateHeader(); showToast('Результаты класса сброшены');
+        });
+      });
+      document.getElementById('btnHwRandom5').addEventListener('click', () => {
+        state.homeworkIds = shuffle(getAllTasks()).slice(0, 5).map(x => x.id);
+        saveState(); renderTeacherPanel(); showToast('Назначено 5 случайных задач ДЗ');
+      });
+      document.getElementById('btnHwSave').addEventListener('click', () => {
+        state.homeworkIds = Array.from(document.querySelectorAll('.hw-chk:checked')).map(c => c.value);
+        saveState(); showToast(`ДЗ сохранено (${state.homeworkIds.length} задач)`);
+      });
+      document.getElementById('btnHwClear').addEventListener('click', () => {
+        document.querySelectorAll('.hw-chk').forEach(c => c.checked = false);
+      });
+      document.getElementById('btnHwRemove').addEventListener('click', () => {
+        state.homeworkIds = []; saveState(); renderTeacherPanel(); showToast('Домашнее задание снято');
+      });
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initScratchpad();
+      wireEvents();
+      renderStudentsGrid();
+      updateHeader();
+    });
+  </script>
+</body>
+</html>
