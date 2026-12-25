@@ -738,6 +738,7 @@
 
       <!-- Import / Export bar -->
       <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center gap-2">
+        <button id="btnRefreshLeaderboard" class="pill-btn !bg-emerald-50 !border-emerald-200 !text-emerald-700" type="button">🔄 Обновить из облака</button>
         <button id="btnPasteStudentCode" class="pill-btn !bg-indigo-50 !border-indigo-200 !text-indigo-700" type="button">📥 Вставить код ученика</button>
         <button id="btnExportCsv" class="pill-btn" type="button">📄 Скачать CSV</button>
         <button id="btnExportJson" class="pill-btn" type="button">💾 Копия JSON</button>
@@ -1668,9 +1669,10 @@
     };
     let fbDb = null;
     let fbOnline = false;
-    let fbSyncTimer = null;
+    let fbWriteErrShown = false;
+    const fbDirtyStudents = new Set();
 
-    function setConnStatus(online) {
+    function setConnStatus(online, customText) {
       fbOnline = online;
       const badge = document.getElementById('connStatusBadge');
       const dot = document.getElementById('connStatusDot');
@@ -1679,13 +1681,26 @@
       if (online) {
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        txt.textContent = 'Онлайн';
+        txt.textContent = customText || 'Онлайн';
         badge.title = 'Синхронизация с Firebase (algebra-7) активна';
       } else {
         badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        txt.textContent = 'Локально';
+        txt.textContent = customText || 'Локально';
         badge.title = 'Нет связи с Firebase — данные сохраняются в браузере';
+      }
+    }
+
+    function handleFbError(err) {
+      const code = err && err.code ? err.code : '';
+      if (code === 'permission-denied') {
+        setConnStatus(false, 'Нет доступа');
+        if (!fbWriteErrShown) {
+          fbWriteErrShown = true;
+          showToast('⚠ Firebase отклонил запись (проверь Rules в Firestore Console)');
+        }
+      } else {
+        setConnStatus(false, 'Локально');
       }
     }
 
@@ -1694,11 +1709,34 @@
       return idx >= 0 ? 's_' + idx : 's_custom';
     }
 
+    function mergeIncomingProfile(d) {
+      if (!d || !d.name || !state.profiles[d.name]) return false;
+      const idx = STUDENTS_LIST.indexOf(d.name);
+      const local = state.profiles[d.name];
+      const remoteTs = Number(d.updatedAt || 0);
+      const localTs = Number(local.updatedAt || 0);
+      // Never overwrite newer local progress with an older snapshot
+      if (remoteTs < localTs) return false;
+      // If timestamps are equal/missing, prefer whichever has more answered/xp
+      if (remoteTs === localTs && (d.answered || 0) < (local.answered || 0) && (d.xp || 0) < (local.xp || 0)) {
+        return false;
+      }
+      state.profiles[d.name] = { ...makeEmptyProfile(d.name, idx), ...d };
+      return true;
+    }
+
     function pushStudentToCloud(name) {
       if (!fbDb || !name || !state.profiles[name]) return;
       try {
-        const data = { ...state.profiles[name], updatedAt: Date.now() };
-        fbDb.collection('profiles').doc(studentDocId(name)).set(data, { merge: true }).catch(() => {});
+        const ts = Date.now();
+        state.profiles[name].updatedAt = ts;
+        const data = { ...state.profiles[name], updatedAt: ts };
+        fbDb.collection('profiles').doc(studentDocId(name)).set(data, { merge: true })
+          .then(() => {
+            fbDirtyStudents.delete(name);
+            setConnStatus(true);
+          })
+          .catch((err) => handleFbError(err));
       } catch (e) {}
     }
 
@@ -1712,13 +1750,41 @@
           teacherAvatar: state.teacherAvatar || '',
           helperName: state.helperName || 'Мама Владимировна',
           updatedAt: Date.now()
-        }, { merge: true }).catch(() => {});
+        }, { merge: true })
+          .then(() => setConnStatus(true))
+          .catch((err) => handleFbError(err));
       } catch (e) {}
     }
 
     function pushAllProfilesToCloud() {
       if (!fbDb) return;
       STUDENTS_LIST.forEach(n => pushStudentToCloud(n));
+    }
+
+    function forceRefreshProfiles(showFeedback = false) {
+      if (!fbDb) {
+        if (showFeedback) showToast('Нет подключения к Firebase — показаны локальные данные');
+        return;
+      }
+      fbDb.collection('profiles').get({ source: 'server' }).then((snap) => {
+        setConnStatus(true);
+        let updated = 0;
+        snap.forEach((doc) => {
+          if (mergeIncomingProfile(doc.data())) updated += 1;
+        });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        updateHeader();
+        if (document.getElementById('viewStudents').classList.contains('active')) renderStudentsGrid();
+        if (document.getElementById('viewLeaderboard').classList.contains('active')) renderLeaderboard();
+        if (document.getElementById('viewHome').classList.contains('active')) renderHome();
+        if (showFeedback) {
+          const activeCount = STUDENTS_LIST.filter(n => state.profiles[n].answered > 0 || state.profiles[n].xp > 0).length;
+          showToast(`✅ Рейтинг обновлён! Результатов в облаке: ${activeCount} из ${STUDENTS_LIST.length}`);
+        }
+      }).catch((err) => {
+        handleFbError(err);
+        if (showFeedback) showToast('Не удалось загрузить данные с сервера — проверьте интернет/VPN');
+      });
     }
 
     function initFirebaseSync() {
@@ -1732,21 +1798,18 @@
 
         fbDb.collection('profiles').onSnapshot((snap) => {
           setConnStatus(true);
+          let changed = false;
           snap.forEach((doc) => {
-            const d = doc.data();
-            if (d && d.name && state.profiles[d.name]) {
-              const idx = STUDENTS_LIST.indexOf(d.name);
-              state.profiles[d.name] = { ...makeEmptyProfile(d.name, idx), ...d };
-            }
+            if (mergeIncomingProfile(doc.data())) changed = true;
           });
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          updateHeader();
-          if (document.getElementById('viewStudents').classList.contains('active')) renderStudentsGrid();
-          if (document.getElementById('viewLeaderboard').classList.contains('active')) renderLeaderboard();
-          if (document.getElementById('viewHome').classList.contains('active')) renderHome();
-        }, () => {
-          setConnStatus(false);
-        });
+          if (changed) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            updateHeader();
+            if (document.getElementById('viewStudents').classList.contains('active')) renderStudentsGrid();
+            if (document.getElementById('viewLeaderboard').classList.contains('active')) renderLeaderboard();
+            if (document.getElementById('viewHome').classList.contains('active')) renderHome();
+          }
+        }, (err) => handleFbError(err));
 
         fbDb.collection('class_state').doc('shared').onSnapshot((doc) => {
           if (!doc.exists) return;
@@ -1771,12 +1834,15 @@
     }
 
     function saveState() {
+      if (state.currentStudent && state.profiles[state.currentStudent]) {
+        state.profiles[state.currentStudent].updatedAt = Date.now();
+        fbDirtyStudents.add(state.currentStudent);
+      }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      clearTimeout(fbSyncTimer);
-      fbSyncTimer = setTimeout(() => {
-        if (state.currentStudent) pushStudentToCloud(state.currentStudent);
+      if (fbDb) {
+        fbDirtyStudents.forEach(name => pushStudentToCloud(name));
         if (state.teacherUnlocked) pushSharedToCloud();
-      }, 250);
+      }
     }
 
     function getAllTasks() {
@@ -2626,6 +2692,7 @@
             title = `Победил(а) ${duelState.p2Name.split(' ').slice(0, 2).join(' ')}!`;
             const wp = state.profiles[duelState.p2Name]; wp.xp += 60; wp.coins += 50;
           }
+          pushStudentToCloud(duelState.p1Name); pushStudentToCloud(duelState.p2Name);
           saveState(); updateHeader();
           document.getElementById('duelWinnerTitle').textContent = title;
           document.getElementById('duelFinalScore').textContent = `Счёт: ${duelState.s1} : ${duelState.s2}`;
@@ -3152,7 +3219,8 @@
         setupDuelView();
         showView('viewDuel');
       });
-      document.getElementById('navLeaderboard').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); });
+      document.getElementById('navLeaderboard').addEventListener('click', () => { renderLeaderboard(); showView('viewLeaderboard'); forceRefreshProfiles(false); });
+      document.getElementById('btnRefreshLeaderboard').addEventListener('click', () => forceRefreshProfiles(true));
       document.getElementById('navTeacher').addEventListener('click', () => {
         if (state.teacherUnlocked) { renderTeacherPanel(); showView('viewTeacher'); }
         else {
@@ -3416,8 +3484,8 @@
           try {
             const parsed = JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));
             if (parsed && parsed.name && state.profiles[parsed.name]) {
-              state.profiles[parsed.name] = { ...state.profiles[parsed.name], ...parsed };
-              saveState(); closeModal('codeModal'); renderLeaderboard(); updateHeader();
+              state.profiles[parsed.name] = { ...state.profiles[parsed.name], ...parsed, updatedAt: Date.now() };
+              pushStudentToCloud(parsed.name); saveState(); closeModal('codeModal'); renderLeaderboard(); updateHeader();
               showToast(`Обновлён профиль: ${parsed.name}`);
             } else showToast('Ученик не найден в списке 7 класса');
           } catch (err) { showToast('Неверный формат кода'); }
@@ -3521,6 +3589,7 @@
       renderStudentsGrid();
       updateHeader();
       initFirebaseSync();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) forceRefreshProfiles(false); });
     });
   </script>
 </body>
